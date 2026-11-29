@@ -9,9 +9,8 @@ function return_data = vis_sub_on_s1()
     x = linspace(-1/2,1/2,1000);
     y = linspace(-1/2,1/2,1000);
 
-    % Perform calculation
-    d_r = x-y.';
-    d_s = ((d_r < -1/2) - (d_r > 1/2)) + d_r;
+    % Perform calculation;
+    d_s = s1_sub(x,y);
 
     % Instantiate figure
     circ_diff_frame = figure(1);

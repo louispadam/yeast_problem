@@ -1,37 +1,65 @@
 function [return_time, return_mesh, return_mass, return_clock, return_conv, ...
           return_end] = ....
          cont_cons_lag(ic_data, params, options)
-%CONT_CONS_LAG is a conservative Lagrangian scheme for the mean-field model
-%of yeast metabolism. It is built from the proof-scheme for NODE but uses
-%the convergence criterion from the the proof-scheme for MF.
+%CONT_CONS_LAG A conservative Lagrangian (finite-volume) scheme for
+%  simulation of the mean-field model for yeast metabolism. Effectively,
+%  the mass between gridpoints remains constant, so only the mesh needs to
+%  be evolved. This guarantees mass conservation. Implementation is (very)
+%  similar to that of the proof-scheme for NODE, PARTICLE_PROOF, but uses a
+%  convergence criterion tailored to the continuum setting. Collapse of the
+%  mesh is handled through SPLIT_SING_CONT and distinct treatment of
+%  singular and continuous components of the distribution.
 %
-%last updated 10/16/26 by Adam Petrucci
+%  REQUIRED INPUTS:
+%    ic_data     - Initial data
+%    params      - System parameters
+%
+%    WARNING: Initial conditions must be provided in the Lagrangian format
+%    [mesh;mass] to be interpreted as mass assigned to the left-endpoint.
+%
+%  OPTIONAL INPUTS:
+%    EndTime      - Maximum runtime (default Inf)
+%    Update       - Provide regular progress updates (default true)
+%    Collect      - Store intermediate data (default false)
+%    Tolerance    - Convergence tolerance (default 1e-8)
+%    Track        - Collect and return convergence data (default false)
+%    Storage_GB   - Maximum data storage (default 1)
+%
+%  OUTPUTS:
+%    return_time  - Time vector
+%    return_mesh  - Mesh data
+%    return_mass  - Mass data
+%    return_clock - Total runtime
+%    return_conv  - Convergence data
+%    return_end   - Termination by convergence (1) or walltime (0)
+%
+%    WARNING: return_mesh is given as a matrix to be interpreted [time x
+%    data], and return_mass is a vector of shift indices corresponding to
+%    the original mass vector, which was passed as input.
+%
+%  Last updated 10/16/26 by Adam Petrucci
+%
+%  See also PARTICLE_PROOF, SPLIT_SING_CONT
+%
 arguments (Input)
-    ic_data            % initial [mesh; mass]
-    params             % parameters for simulation
+    ic_data
+    params
 end
 arguments (Input)
-    options.EndTime = Inf    % maximum simulation time
-                             % Default: run until achieving convergence
-    options.Update = true    % whether or not to regularly print updates
-                             % Default: Deliver updates
-    options.Collect = false  % data to collect
-                             % Default: Returns only the first reference
-                             % state and the final state
-    options.Tolerance = 1e-8 % convergence tolerance
-                             % Default: some preliminary runs suggest this
-                             % to be a reasonable tolerance for catching
-                             % metastable states
-    options.Track = false    % collect and return convergence data
-    options.Storage_GB = 1;  % maximum data storage
+    options.EndTime = Inf
+    options.Update logical = true
+    options.Collect logical = false
+    options.Tolerance double = 1e-8
+    options.Track logical = false
+    options.Storage_GB double = 1;
 end
 arguments (Output)
-    return_time (1,:)   % discretized time axis of simulation
-    return_mesh         % evolving mesh
-    return_mass         % shift in mass corresponding to mesh
-    return_clock        % total real-time for simulation
-    return_conv         % convergence data
-    return_end          % end by convergence or walltime
+    return_time
+    return_mesh
+    return_mass
+    return_clock
+    return_conv
+    return_end
 end
 
     % Begin timer
@@ -85,7 +113,7 @@ end
         mass_data = zeros([max_sav,1]);          % mass vector
     else
         time = zeros([2,1]);                     % time vector
-        mesh_data = zeros([2,num_par]);     % lag state vector
+        mesh_data = zeros([2,num_par]);          % lag state vector
         mass_data = zeros([2,1]);                % mass vector
     end
     conv_data = zeros(size(time));               % convergence vector
@@ -426,11 +454,9 @@ end % of main function
 % HELPER FUNCTION(S)
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+% LAGRANGE_UNSHIFT Un-does the initial shift in coordinates. It's only
+% given its own function to clean up the code.
 function [x,mass_out] = lagrange_unshift(d,r2)
-%LAGRANGE_UNSHIFT un-does the initial shift in coordinates. It's only given
-%its own function to clean up the code.
-%
-%last updated 10/05/26 by Adam Petrucci
 
     x = mod(d+r2,1);
     mass_out = 0;
@@ -442,23 +468,19 @@ function [x,mass_out] = lagrange_unshift(d,r2)
 
 end
 
+% BUILD_AUX sets up the auxiliary function for merging sorted vectors. The
+% function changes on every iteration according enter_jumps and exit_jumps,
+% this helper produces that structure
 function return_data = build_aux(vec1,vec2,vec3,vec4)
-%BUILD_AUX sets up the auxiliary function for merging sorted vectors. The
-%function changes on every iteration according enter_jumps and exit_jumps,
-%this helper produces that structure
-%
-%last updated 09/23/26 by Adam Petrucci
 
     return_data =  @(ind1,ind2,hit1,hit2) ...
                     aux_helper(ind1,ind2,hit1,hit2,vec1,vec2,vec3,vec4);
 end
 
+% AUX_HELPER is the actual auxiliary function, with more variables than the
+% merge_sorted method can actually take (hence the combination with
+% build_aux)
 function return_data = aux_helper(ind1,ind2,hit1,hit2,vec1,vec2,vec3,vec4)
-%AUX_HELPER is the actual auxiliary function, with more variables than the
-%merge_sorted method can actually take (hence the combination with
-%build_aux)
-%
-%last updated 10/08/26 by Adam Petrucci
 
     j = [0;0];
 

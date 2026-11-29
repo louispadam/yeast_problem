@@ -1,35 +1,48 @@
 function [return_time, return_data, return_clock, return_conv, ...
           return_end] = ....
          particle_proof(initial, params, options)
-%PARTICLE_PROOF simulates the yeast NODE using a scheme inspired from our
-%proof of the mean-field limit. It proceeds until convergence of a Poincare
-%map defined by some reference particle.
+%PARTICLE_PROOF Simulate the particle model for the yeast problem using a
+%  scheme inspired from the proof of convergence to the mean-field limit,
+%  effectively implementing the method of characteristics. Convergence is
+%  determined from a Poincare map.
 %
-%last updated 08/25/26 by Adam Petrucci
+%  REQUIRED INPUTS:
+%    ic_data     - Initial data
+%    params      - System parameters
+%
+%  OPTIONAL INPUTS:
+%    EndTime      - Maximum runtime (default Inf)
+%    Update       - Provide regular progress updates (default true)
+%    Collect      - Store intermediate data (default false)
+%    Tolerance    - Convergence tolerance (default 1e-8)
+%    Track        - Collect and return convergence data (default false)
+%
+%  OUTPUTS:
+%    return_time  - Time vector
+%    return_data  - Matrix of state vectors as [time x data]
+%    return_clock - Total runtime
+%    return_conv  - Convergence data
+%    return_end   - Termination by convergence (1) or walltime (0)
+%
+%  Last updated 08/25/26 by Adam Petrucci
+%
 arguments (Input)
     initial (1,:)       % initial conditions
     params struct       % parameters for simulation
 end
 arguments (Input)
-    options.EndTime = Inf    % maximum simulation time
-                             % Default: run until achieving convergence
-    options.Update = true    % whether or not to regularly print updates
-                             % Default: Deliver updates
-    options.Collect = false  % data to collect
-                             % Default: Returns only the first reference
-                             % state and the final state
-    options.Tolerance = 1e-8 % convergence tolerance
-                             % Default: some preliminary runs suggest this
-                             % to be a reasonable tolerance for catching
-                             % metastable states
-    options.Track = false    % collect and return convergence data
+    options.EndTime = Inf
+    options.Update logical = true
+    options.Collect logical = false
+    options.Tolerance double = 1e-8
+    options.Track logical = false
 end
 arguments (Output)
-    return_time (1,:)   % discretized time axis of simulation
-    return_data (:,:)   % simulation results: [time,data]
-    return_clock        % total real-time for simulation
-    return_conv         % convergence data
-    return_end          % end by convergence or walltime
+    return_time
+    return_data
+    return_clock
+    return_conv
+    return_end
 end
 
     % Begin timer

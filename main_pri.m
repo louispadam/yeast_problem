@@ -56,7 +56,7 @@ disp("Generated Parameter Space")
 fprintf("\nCollecting MEFI Data\n");
 
 % Experiment ID
-id = "mefi_data_26_11_16";
+id = "mefi_data_26_11_29";
 
 % Set up record of metadata
 meta = fopen(id+'_metadata.txt', 'w');
@@ -64,8 +64,8 @@ fprintf(meta,"EXPERIMENT METADATA for ID: "+id+"\n"+...
              "===================\n\n");
 fprintf(meta,"Date: %s\n\n",datetime('now'));
 fprintf(meta,"Summary: Simulation results for MEFI with parameter "+...
-             "set [0,0.1,0.55,0.7], where we observe a transition "+...
-             "from a 4-cluster state to a 2-cluster state.\n\n");
+             "set [0,0.1,0.45,0.6], for comparison to NODE data "+...
+             "collected 26_11_16.\n\n");
 fprintf(meta,"System Parameters: Simulation was run until "+...
              "convergence (no maximum walltime), tracing 7 cluster "+...
              "modes. Initial conditions used an equipartitioned mesh "+...
@@ -75,20 +75,12 @@ fprintf(meta,"System Parameters: Simulation was run until "+...
 fclose(meta);
 
 fprintf('Current time: %s\n', char(datetime('now','Format','HH:mm:ss')));
-mefi_exp_colec = collect_mefi_data(parameters,ic_lag,base_set,...
+mefi_exp_colec = collect_mefi_data(parameters,ic_lag,[0.00,0.10,0.45,0.60],...
                                    "Modes",7,...
                                    "Max_Simulation_Time",Inf,...
                                    "Save_Data",id);
 
 fprintf("Finished Collecting MEFI Data\n");
-
-%% Extract MEFI Data
-
-mefi_transtime = mefi_exp_colec.mefi_data{1}.mefi_transtime;
-mefi_endtime = mefi_exp_colec.mefi_data{1}.mefi_endtime;
-mefi_noc = mefi_exp_colec.mefi_data{1}.mefi_clusters;
-
-fprintf("Finished Extracting MEFI Data\n")
 
 %% NODE EXPERIMENT
 
@@ -135,14 +127,34 @@ node_exp_colec = collect_node_data(parameters,generate_sample,param_space,...
 
 fprintf("Finished Collecting NODE Data\n");
 
+%% Load-in Data
+
+mefi_data = load("data_private\26_11_16\round2\mefi_data_26_11_16.mat");
+node_data = load("data_private\26_11_16\round2\node_data_26_11_16.mat");
+
+mefi_data = mefi_data.exp_colec;
+node_data = node_data.exp_colec;
+
+fprintf("Finished Loading Data\n")
+
+%% Extract MEFI Data
+
+%mefi_transtime = mefi_exp_colec.mefi_data{1}.mefi_transtime;
+%mefi_endtime = mefi_exp_colec.mefi_data{1}.mefi_endtime;
+%mefi_noc = mefi_exp_colec.mefi_data{1}.mefi_clusters;
+
+mefi_transtime = mefi_data.mefi_data{1}.mefi_transtime;
+mefi_endtime = mefi_data.mefi_data{1}.mefi_endtime;
+mefi_noc = mefi_data.mefi_data{1}.mefi_clusters;
+
+fprintf("Finished Extracting MEFI Data\n")
+
 %%
 
-param_space
+analyze_node_data([mefi_transtime,mefi_endtime,mefi_noc],node_data{1});
+
+fprintf("Finished Analyzing NODE Data\n")
 
 %%
 
-
-
-analyze_node_data([mefi_transtime,mefi_endtime,mf_noc],exp_colec);
-
-disp('done')
+mefi_data.mefi_data{1}

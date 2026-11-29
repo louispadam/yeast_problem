@@ -1,25 +1,52 @@
 function return_data = frame_cumsum(params,axis,options)
-%FRAME_CUMSUM presents simulation data as a cumulative distribution
+%FRAME_CUMSUM Present simulation data on a provided axis handle as a
+% cumulative distribution. This is intended as an improvement of the FRAME
+% visualization when all data is lagrangian, so the two functions share a
+% general structure. Accepts a cell array, each cell of which contains data
+% to plot. This array is listed as optional but the function is impotent 
+% without it. Both discrete and continuous (eulerian and lagrangian) data 
+% may be treated. For visualization, this calls the graphics utilities 
+% SHADE_REGIONS.
 %
-%last updated 10/05/26
+%  REQUIRED INPUTS:
+%    params      - System parameters
+%    axis        - Axis to plot in
+%
+%  OPTIONAL INPUTS:
+%    Regions         - Show regions? (default false)
+%    Region_labels   - Label regions? (default false)
+%    Data            - Data to plot (effectively required)
+%    Meta            - Metadata associated to Data (effectively required)
+%    Title           - Title of axis (default "")
+%    Legend          - include legend? (default false)
+%
+%    WARNING: Meta must be a cell array of structs, each with the fields
+%    name (string) and color (rgb).
+%
+%    WARNING: Data must be provided as a cell array in which each cell is a
+%    matrix of form [left boundary x mass].
+%
+%  OUTPUTS:
+%    return_data  - Axis with plot
+%
+%  Last updated 10/05/26 by Adam Petrucci
+%
+%  See also FRAME, SHADE_REGIONS
+%
 arguments (Input)
-    params struct           % parameters used for simulation
-    axis                    % axis to format
+    params struct
+    axis
 end
 arguments (Input)
-    options.Regions logical = false         % show regions?
-    options.Region_labels logical = false   % add regions to legend?
-    options.Data = {}                       % data to plot
-                                                % left boundaries
-                                                % masses
-    options.Meta = {}                       % meta data: struct with
-                                                % name (string)
-                                                % color (rgb)
-    options.Title = ""                      % title of axis
-    options.Legend logical = false          % include legend?
+    options.Regions logical = false
+    options.Region_labels logical = false
+    options.Data = {}
+    options.Meta = {}
+    options.Title = ""
+    options.Legend logical = false
 end
 arguments (Output)
-    return_data    % axis into which the data has been plotted
+    return_data
 end
 
     %****************************
@@ -67,11 +94,13 @@ end
         % Set Color; default is gradient of greys
         color = meta{k}.color;
         if color == [-1,-1,-1]
-            color = ([220,220,220] + ([105,105,105]-[220,220,220])*k/data_l(1))/255;
+            color = ([220,220,220] + ...
+                     ([105,105,105]-[220,220,220])*k/data_l(1))/255;
         end
 
         % Plot
-        plot(ax,arr_x,arr_y,'linewidth',2,'DisplayName',name,'Color',color);
+        plot(ax,arr_x,arr_y,'linewidth',2,...
+             'DisplayName',name,'Color',color);
 
     end
 
@@ -84,6 +113,7 @@ end
         shade_regions(ax,params,"Region_Labels",options.Region_labels);
     end
 
+    % Label graph components
     ylabel(ax,'Cumulative Mass');
     xlabel(ax,'Position');
     title(ax,options.Title,'Fontsize',18,'FontWeight', 'bold')

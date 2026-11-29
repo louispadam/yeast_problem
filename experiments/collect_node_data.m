@@ -1,45 +1,76 @@
 function return_data = collect_node_data(...
     parameters,generate_sample,parameter_range,options)
-%COLLECT_NODE_DATA simulates NODE for various parameter regimes
+%COLLECT_NODE_DATA Simulate the particle model of the yeast problem across
+%  a given range of parameters and return clustering diagnostics. All
+%  simulations apply the proof-based scheme implemented in PARTICLE_PROOF.
+%  Clustering diagnostics are collected using TRACK_CLUSTERS and analyzed
+%  using ANALYZE_CLUSTERS.
 %
-%last updated 11/15/26 by Adam Petrucci
+%  REQUIRED INPUTS:
+%    parameters          - Parameter struct (mostly to be overwritten)
+%    generate_sample     - Particle sampler (for initial data)
+%    parameter_range     - Parameter range to explore
+%
+%    WARNING: The particle sampler is a function accepting a positive
+%    integer and returning a vector of the corresponding length.
+%
+%  OPTIONAL INPUTS:
+%    Modes               - Number of modes to monitor (default 7)
+%    Max_Simulation_Time - Maximum simulation time (default 1000)
+%    N                   - Range of particle-number (default [1000,2000])
+%    Trials              - Number of trials of for each set (default 10)
+%    Save_Data           - Title to use if saving data (default "N" for no)
+%    Track_Times         - Record simulation durations (default true)
+%
+%  OUTPUTS:
+%    return_data         - Results of the experiment
+%                            Stored in cell array of structs, as follows:
+%                              * parameter_set    - [s1,s2,r1,r2]
+%                              * node_data
+%                                * num_par        - number of particles
+%                                * node_converged - system converged (bool)
+%                                * node_endtime   - time to convergence
+%                                * node_ic        - initial state
+%                                * node_fc        - final state
+%                                * node_transtime - time to final NOC
+%                                * node_clusters  - final NOC
+%
+%    WARNING: Trials are condensed; all fields except parameter_set and
+%    num_par have an extra dimension to include different trials.
+%
+%  FILES:
+%    *_time_record.txt   - Runtimes of individual simulations
+%    *.mat               - Results of experiment
+%
+%  Last updated 11/15/26 by Adam Petrucci
+%
+%  See also PARTICLE_PROOF, TRACK_CLUSTERS, ANALYZE_CLUSTERS
+%
 arguments (Input)
-    parameters        % parameter struct (mostly to be overwritten)
-    generate_sample   % particle sampler (for initial data)
-    parameter_range   % range of parameter sets to simulate
+    parameters
+    generate_sample
+    parameter_range (:,4)
 end
 arguments (Input)
-    options.Modes = 7                   % number of modes to monitor
-    options.Max_Simulation_Time = 1000  % maximum simulation time
-    options.N = [1000, 2000]            % number of particles
-    options.Trials = 10                 % NODE runs
-    options.Save_Data = "N"             % title to use if saving data
-    options.Track_Times = true          % record simulation durations
+    options.Modes int8 = 7
+    options.Max_Simulation_Time int64 = 1000
+    options.N (1,:) = [1000, 2000]
+    options.Trials int16 = 10
+    options.Save_Data string = "N"
+    options.Track_Times logical = true
 end
 arguments (Output)
-    return_data     % Results of the experiment stored in cell array of
-                    % structs. The first layer includes the fields
-                    % 1) parameter_set - [s1,s2,r1,r2]
-                    % 2) node_data - struct with results of simulation
-                    % The node_data layer includes the fields
-                    % 1) num_par - number of particles (integer)
-                    % 2) node_endstate - converged (boolean)
-                    % 3) node_endtime - final time (number)
-                    % 4) node_enddata - final state (vector)
-                    % 5) node_transtime - time to final NOC (number)
-                    % 6) node_clusters - final NOC (integer)
+    return_data
 end
 
     %****************************
     % Collect Inputs
     %****************************
 
+    pr = parameter_range; % pr for 'parameter range'
     trials = options.Trials;
     N = options.N;
     save_data = options.Save_Data;
-
-    pr = parameter_range; % pr for 'parameter range'
-
     modes = options.Modes;
     max_simulation_time = options.Max_Simulation_Time;
 
@@ -47,20 +78,23 @@ end
     % Prepare objects for Data Collection
     %****************************
 
+    % Primary storage object
     exp_colec = cell([size(pr,1),1]);
+
+    % File to track runtimes of individual simulations in experiment
+    time_record = fopen(save_data+"_time_record.txt",'w');
+    fprintf(time_record,'s1 s2 r1 r2 type N trial runtime_seconds\n');
 
     %****************************
     % Run Simulations
     %****************************
-
-    time_record = fopen(save_data+"_time_record.txt",'w');
-    fprintf(time_record,'s1 s2 r1 r2 type N trial runtime_seconds\n');
 
     % start timer
     exp_timer = tic;
 
     for ps = 1:size(pr,1) % ps for 'parameter set'
 
+        % Current parameter set
         parameters.s1 = pr(ps,1);
         parameters.s2 = pr(ps,2);
         parameters.r1 = pr(ps,3);
@@ -118,6 +152,7 @@ end
                 [trans_node,stable_node] = ...
                     analyze_clusters(time_node,clusters_node);
 
+                % Store results
                 exp_colec{ps}.node_data{n}.node_converged(t) = ...
                     end_node;
                 exp_colec{ps}.node_data{n}.node_endtime(t) = ...
