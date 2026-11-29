@@ -1,0 +1,8 @@
+EXPERIMENT METADATA for ID: mefi_data_26_11_29
+===================
+
+Date: 29-Nov-2026 13:47:45
+
+Summary: Simulation results for MEFI with parameter set [0,0.1,0.45,0.6], for comparison to NODE data collected 26_11_16.
+
+System Parameters: Simulation was run until convergence (no maximum walltime), tracing 7 cluster modes. Initial conditions used an equipartitioned mesh of 2^16 points on [0,1) with the density (after normalization) function f(x)=1.5-cos(8pi x).
