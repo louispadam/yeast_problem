@@ -1,6 +1,27 @@
 function return_data = metric_wasserstein1(x,y)
-
-    % don't need if assume sorted
+%METRIC_WASSERSTEIN1 Compute Wasserstein distance between a pair of
+%  discrete distributions.
+%
+%  REQUIRED INPUTS:
+%    x    - One distribution
+%    y    - Another distribution
+%
+%  OUTPUTS:
+%    return_data  - Wasserstein distance
+%
+%  Last updated 12/11/26 by Adam Petrucci
+%
+%  WARNING: This function was not dated previous to overhauling
+%  documentation. The above date is therefore not representative of the
+%  last actual modification.
+%
+arguments (Input)
+    x
+    y
+end
+arguments (Output)
+    return_data
+end
     x = sort(mod(x(:),1));
     y = sort(mod(y(:),1));
 
@@ -22,7 +43,6 @@ function return_data = metric_wasserstein1(x,y)
 
     gvals = cumsum(jumps);
 
-    % should check that this is actually median
     [gSort,idx] = sort(gvals);
     wSort = lengths(idx);
     cw = cumsum(wSort);

@@ -1,7 +1,18 @@
 function return_data = shade_regions(ax,params,options)
-%SHADE_REGIONS colors in the R and S regions on figures
+%SHADE_REGIONS Color in the R and S regions on an axis.
 %
-%last updated 10/18/26 by Adam Petrucci
+%  REQUIRED INPUTS:
+%    ax       - Axis to plot in
+%    params   - System parameters
+%
+%  OPTIONAL INPUTS:
+%    Region_Labels - Boolean indicating whether to label patches in legend
+%
+%  OUTPUTS:
+%    return_data   - Handles to the shaded patches
+%
+%  Last updated 10/18/26 by Adam Petrucci
+%
 arguments (Input)
     ax      % the axis to shade in
     params  % parameters defining R and S

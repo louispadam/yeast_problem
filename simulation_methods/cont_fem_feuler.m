@@ -1,8 +1,41 @@
-function [return_time return_data] = particle_fem_feuler(x,initial,parameters)
+function [return_time, return_data] = cont_fem_feuler(x,initial,parameters)
+%CONT_FEM_FEULER A scheme for simulation of the Vlasov mean-field model for
+%  yeast metabolism based on a finite-element scheme in space and
+%  forward euler time-stepping. This was intended as an alternative to the
+%  pseudospectral framework of CONT_SUDOSPEC_ETD_FEULER, but this approach
+%  was dropped in favor of proof-based schemes such as CONT_CONS_LAG.
 %
-%WARNING: this function is not yet ready for use
+%  WARNING: This function is *UNFINISHED*. As noted in the introduction, it
+%  was supplanted by CONT_PROOF and later CONT_CONS_LAG.
 %
-%last updated 11/07/25 by Adam Petrucci
+%  REQUIRED INPUTS:
+%    x           - Spatial mesh
+%    initial     - Initial data
+%    parameters  - System parameters
+%
+%    WARNING: Initial conditions are automatically interpreted as density
+%    values across a uniform spatial mesh.
+%
+%  OUTPUTS:
+%    return_time   - Time vector
+%    return_data   - Simulation results [time x data]
+%
+%    WARNING: In accordance with the input, return_data is interpreted as
+%    density values across a uniform spatial mesh.
+%
+%  Last updated 11/07/25 by Adam Petrucci
+%
+%  See also CONT_SUDOSPEC_ETD_FEULER, CONT_CONS_LAG, CONT_PROOF
+%
+arguments (Input)
+    x
+    initial (1,:)
+    parameters struct
+end
+arguments (Output)
+    return_time (1,:)
+    return_data (:,:)
+end
 
     tic;
 

@@ -1,17 +1,20 @@
 function return_data = frame(x_data,params,axis,options)
 %FRAME Present simulation data on a provided axis handle. Accepts a cell
-% array, each cell of which contains data to plot. This array is listed
-% as optional but the function is impotent without it. Both discrete and
-% continuous (eulerian and lagrangian) data may be treated. Discrete data
-% is processed using FATTEN_POINTS_POLYNOMIAL and lagrangian data is
-% processed using LAGRANGE_TO_EULER. These transform given data to the
-% eulerian format. For visualization, this calls the graphics utilities
-% SHADE_REGIONS.
+%  array, each cell of which contains data to plot. This array is listed
+%  as optional but the function is impotent without it. Both discrete and
+%  continuous (eulerian and lagrangian) data may be treated. Discrete data
+%  is processed using FATTEN_POINTS_POLYNOMIAL and lagrangian data is
+%  processed using LAGRANGE_TO_EULER. These transform given data to the
+%  eulerian format. For visualization, this calls the graphics utilities
+%  SHADE_REGIONS.
 %
 %  REQUIRED INPUTS:
 %    x_data      - Spatial mesh to plot with
 %    params      - System parameters
 %    axis        - Axis to plot in
+%
+%    WARNING: Though listed as optional, the method doesn't actually plot
+%    anything unless Data, Meta, and Time are included as inputs.
 %
 %  OPTIONAL INPUTS:
 %    Regions         - Show regions? (default false)
@@ -23,7 +26,7 @@ function return_data = frame(x_data,params,axis,options)
 %
 %    WARNING: Meta must be a cell array of structs, each with the fields
 %    name (string), type (either 'discrete', 'eulerian', or 'lagrangian'),
-%    color (rgb) and thickness (double). Thickness will only be use for
+%    color (rgb) and thickness (double). Thickness will only be used for
 %    processing discrete data.
 %
 %  OUTPUTS:

@@ -1,20 +1,36 @@
 function return_data = generate_parameter_space_rel(L1, L2, L3, options)
-%GENERATE_PARAMETER_SPACE helps generate a parameter space to explore with
-%big_experiment. L1, L2, and L3 are vectors each containing the range of
-%some parameter value to explore. This function automatically builds a
-%matrix of admissible parameter sets from those vectors.
+%GENERATE_PARAMETER_SPACE_REL Generate an admissible parameter space from
+%  given values. An admissible parameter set must be increasing and
+%  preserve some minimum spacing between values. This method serves the
+%  same purpose as GENERATE_PARAMETER_SPACE_ABS but accepts slightly
+%  different inputs, focusing on parameter differences rather than their
+%  actual values.
 %
-%last updated 09/04/26 by Adam Petrucci
+%  REQUIRED INPUTS:
+%    L1     - First parameter (distance between s1 and s2)
+%    L2     - Second parameter (distance between s2 and r1)
+%    L3     - Third parameter (distance between r1 and r2)
+%
+%  OPTIONAL INPUTS:
+%    delta - Minimum gap between L3 value and 1 (default 0.1)
+%
+%  OUTPUTS:
+%    return_data - Matrix of admissible parameter sets in format (:,4)
+%
+%  Last updated 09/04/26 by Adam Petrucci
+%
+%  See also GENERATE_PARAMETER_SPACE_ABS
+%
 arguments (Input)
-    L1         % range of distances between s1 and s2
-    L2         % range of distances between s1 and r1
-    L3         % range of distances between r1 and r2
+    L1
+    L2
+    L3
 end
 arguments (Input)
-    options.delta = 0.1   % minimum gap between r2 and s1
+    options.delta = 0.1
 end
 arguments (Output)
-    return_data    % array of parameter sets (:,4)
+    return_data
 end
 
     % Extract delta

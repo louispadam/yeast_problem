@@ -1,20 +1,44 @@
 function [merged, aux] = merge_sorted(v1,v2,options)
-%MERGE_SORTED merges a pair of sorted vectors, and also constructs an
-%auxilliary vector if there is some accompanying calculation described by
-%auxfun.
+%MERGE_SORTED Merge a pair of sorted vectors, and also constructs an
+%  auxilliary vector if there is some accompanying calculation associated
+%  to entries of the merged vector. This is designed to leverage the sorted
+%  state vectors of schemes like CONT_CONS_LAG, and is theoretically faster
+%  than a standard sort.
 %
-%last updated 10/08/26 by Adam Petrucci
+%  WARNING: The function does not check that inputted vectors are sorted,
+%  as this would ruin the gain in efficiency.
+%
+%  REQUIRED INPUTS:
+%    v1     - One sorted vector to merge
+%    v2     - Another sorted vector to merge
+%
+%  OPTIONAL INPUTS:
+%    AuxFun - The auxilliary function
+%    AuxD   - Dimension of AuxFun output
+%
+%    WARNING: The auxilliary function must accept four arguments, in the
+%    correct order, [current index of v1, current index of v2,
+%                    bool for merging v1, bool for merging v2]
+%
+%  OUTPUTS:
+%    merged  - Merged vector
+%    aux     - Associated vector auxilliary calculations
+%
+%  Last updated 10/08/26 by Adam Petrucci
+%
+%  See also CONT_CONS_LAG
+%
 arguments (Input)
-    v1       % first sorted vector
-    v2       % second sorted vector
+    v1
+    v2
 end
 arguments (Input)
-    options.AuxFun = @(z1,z2,h1,h2) 0  % the auxiliary function
-    options.AuxD = 1;                  % dimension of auxiliary output
+    options.AuxFun = @(z1,z2,h1,h2) 0
+    options.AuxD = 1
 end
 arguments (Output)
-    merged     % the merged vector
-    aux        % the auxilliary calculations
+    merged
+    aux
 end
 
     auxfun = options.AuxFun;

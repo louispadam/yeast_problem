@@ -1,12 +1,32 @@
 function return_data = derivative(parameters,curr_state,dt)
-%DERIVATIVE calculates the derivative of a particle assuming linear
-%interaction.
+%DERIVATIVE For the model of yeast metabolism, calculate the speed of a
+%  particle assuming linear interaction. This method was designed for
+%  modular use with older numerical schemes. In the interest of modularity,
+%  it delegates some of the work to INFLUENCE. Current methods incorporate
+%  the interaction kernel directly.
 %
-%last updated 10/07/25 by Adam Petrucci
+%  WARNING: This function is *DEPRECIATED*. It will not function with the
+%  current design of the parameter structure.
+%
+%  REQUIRED INPUTS:
+%    parameters  - Parameters for the simulation (must include alpha)
+%    curr        - Current state of the system
+%    dt          - Simulation timestep
+%
+%  OUTPUTS:
+%    return_data - Particle speed
+%
+%  Last updated 10/07/25 by Adam Petrucci
+%
+%  See also, INFLUENCE
+%
 arguments (Input)
-    parameters struct    % parameters for simulation
-    curr_state (1,:)     % current state of the system
-    dt                   % step to take
+    parameters struct
+    curr_state (1,:)
+    dt
+end
+arguments (Output)
+    return_data
 end
 
     % Collect Inputs

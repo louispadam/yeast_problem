@@ -1,11 +1,11 @@
 function return_data = make_video(x_data,params,fig,options)
 %MAKE_VIDEO Present time-series simulation data in as movie. Given a figure
-% object, begin with FRAME (using SHADE_REGIONS) and then update axis
-% elements using the same structure as FRAME, including potential use of 
-% FATTEN_POINTS_POLYNOMIAL and LAGRANGE_TO_EULER. The result is saved as
-% output.mp4 to be renamed manually. The animation will play live as it
-% processes, but it generally renders much slower than the final product
-% will play back.
+%  object, begin with FRAME (using SHADE_REGIONS) and then update axis
+%  elements using the same structure as FRAME, including potential use of 
+%  FATTEN_POINTS_POLYNOMIAL and LAGRANGE_TO_EULER. The result is saved as
+%  output.mp4 to be renamed manually. The animation will play live as it
+%  processes, but it generally renders much slower than the final product
+%  will play back.
 %
 %  REQUIRED INPUTS:
 %    x_data      - Spatial mesh to plot with

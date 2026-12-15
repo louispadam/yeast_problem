@@ -1,7 +1,24 @@
 function return_data = process_big_experiment(data_f)
-%PROCESS_BIG_EXPERIMENT presents results of big_experiment
+%PROCESS_BIG_EXPERIMENT Postprocessing for output of BIG_EXPERIMENT,
+%  including redesign of data formatting, cluster, analysis, and figure
+%  presenting convergence trends from node simulations to the mean-field.
 %
-%last updated 09/24/26 by Adam Petrucci
+%  REQUIRED INPUTS:
+%    data_f   - Node data, as outputted by BIG_EXPERIMENT
+%
+%  OUTPUTS:
+%    return_data - Boolean for success
+%
+%  Last updated 09/24/26 by Adam Petrucci
+%
+%  See also BIG_EXPERIMENT
+%
+arguments (Input)
+    data_f
+end
+arguments (Output)
+    return_data
+end
 
     %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
     % Cluster Analysis
@@ -10,7 +27,8 @@ function return_data = process_big_experiment(data_f)
     % Analyze Clusters
 
     cluster_averages = mean(reshape(data_f{3}{1}(4,:), trials, []), 1);
-    cluster_nn = reshape(cluster_averages, length(cluster_averages)/num_nums, []);
+    cluster_nn = reshape(cluster_averages, ...
+                         length(cluster_averages)/num_nums, []);
 
     mf_clustering = data_f{2}{1}(4,:);
     clustering_error = cluster_nn - mf_clustering.';
@@ -98,7 +116,8 @@ function return_data = process_big_experiment(data_f)
     scatter3(ax,bad_sets_1(1,:),bad_sets_1(2,:),bad_sets_1(3,:), ...
              'filled','MarkerFaceColor',dark*1/4+light*3/4, ...
              'DisplayName','Error >1');
-    scatter3(ax,nonzero_params(1,:),nonzero_params(2,:),nonzero_params(3,:),...
+    scatter3(ax,nonzero_params(1,:),nonzero_params(2,:),...
+                nonzero_params(3,:),...
              'MarkerEdgeColor','black', ...
              'DisplayName','Parameter Space');
     hold off

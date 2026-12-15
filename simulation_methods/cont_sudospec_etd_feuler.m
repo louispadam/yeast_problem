@@ -1,9 +1,40 @@
 function [return_time, return_data, return_clock] = ....
          cont_sudospec_etd_feuler(initial, params, options)
-%CONT_SUDOSPEC_ETD_FEULER simulates the yeast Vlasov-McKean PDE using 
-%pseudospectral methods with exponential time differencing.
+%CONT_SUDOSPEC_ETD_FEULER A scheme for simulation of the Vlasov-McKean
+%  mean-field model for yeast metabolism based on pseudospectral spatial
+%  discretization and forward euler time-stepping with exponential time
+%  differencing. This approach is slower and less accurate than the
+%  proof-based approach of CONT_CONS_LAG but resolves the issue of
+%  numerical heating observed in CONT_SUDOSPEC_BEULER.
 %
-%last updated 07/30/26 by Adam Petrucci
+%  WARNING: This function is *OBSOLETE*. As noted in the introduction, it
+%  is effectively replaced by CONT_CONS_LAG.
+%
+%  REQUIRED INPUTS:
+%    initial     - Initial data
+%    params      - System parameters
+%
+%  OPTIONAL INPUTS:
+%    Timestep    - Simulation timestep (default 0.01)
+%    EndTime     - Maximum simulation time (default 40)
+%    Update      - Provide regular progress updates (default true)
+%    M_SZ        - Bound on size of storage objects (default 2e15)
+%
+%    WARNING: Initial conditions are automatically interpreted as density
+%    values across a uniform spatial mesh.
+%
+%  OUTPUTS:
+%    return_time   - Time vector
+%    return_data   - Simulation results [time x data]
+%    return_clock  - Total runtime
+%
+%    WARNING: In accordance with the input, return_data is interpreted as
+%    density values across a uniform spatial mesh.
+%
+%  Last updated 07/30/26 by Adam Petrucci
+%
+%  See also CONT_CONS_LAG
+%
 arguments (Input)
     initial (1,:)   % initial conditions
     params struct   % parameters for simulation

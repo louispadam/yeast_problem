@@ -1,14 +1,27 @@
 function return_data = vander_interp(x,b)
-%VANDER_INTERP constructs a interpolative polynomial given the desired
-%derivatives at a collection of polynomials. Check 'Confluent Vandermonde
-%Matrices' on Wikipedia for more information.
+%VANDER_INTERP Constructs an interpolative polynomial given the desired
+%  derivatives at a collection of polynomials. A helpful reference is the
+%  'Confluent Vandermonde Matrices' page on Wikipedia.
 %
-%last updated 10/08/25 by Adam Petrucci
+%  REQUIRED INPUTS:
+%    x     - Mesh at which to match values
+%    b     - Function (and derivative) values across mesh
+%
+%  OUTPUTS:
+%    return_data - The function handle for constructing a bump function.
+%
+%    WARNING: b must be provided in the form 
+%    [function value at x1, derivative value at x1, ...
+%     function value at xn, derivative value at xn]
+%
+%  Last updated 10/08/25 by Adam Petrucci
+%
 arguments (Input)
-    x       % Collection of points to match
-    b       % Desired values of functions and derivatives, in form
-            % [function value at x1, derivative value at x1, ...
-            %  function value at xn, derivative value at xn].'
+    x
+    b
+end
+arguments (Output)
+    return_data
 end
 
     % number of points to match
@@ -39,7 +52,8 @@ end
     V = zeros(n*m);
     V_ = zeros([m,n*m]);
     for i = 0:m-1
-        V_(i+1,i+1:end) = arrayfun(@(x) factorial(x)/factorial(x-i),i:(n*m)-1);
+        V_(i+1,i+1:end) = arrayfun(@(x) factorial(x)/...
+                                        factorial(x-i),i:(n*m)-1);
     end
     V_ = fliplr(V_);
 

@@ -1,17 +1,29 @@
-function [return_x,return_cont,return_sing,return_mass] = split_sing_cont(mesh,mass)
-%SPLIT_SING_CONT splits a periodic Langrangian mesh with associated mass
-%distribution into singular and continuous components
+function [return_x,return_cont,return_sing,return_mass] = ...
+         split_sing_cont(mesh,mass)
+%SPLIT_SING_CONT Split periodic Langrangian data into singluar and
+%  continuous components.
 %
-%last updated 10/08/26 by Adam Petrucci
+%  REQUIRED INPUTS:
+%    mesh   - Lagrangian mesh
+%    mass   - Masses associated to left boundary points
+%
+%  OUTPUTS:
+%    return_x    - Consolidated mesh (no repeats)
+%    return_cont - Continuous component
+%    return_sing - Singular component
+%    return_mass - Mass on continuous segments
+%
+%  Last updated 10/08/26 by Adam Petrucci
+%
 arguments (Input)
-    mesh       % Lagrangian mesh
-    mass       % masses associated to left boundaries
+    mesh
+    mass
 end
 arguments (Output)
-    return_x      % consolidated mesh (no repeats)
-    return_cont   % continuous component
-    return_sing   % singular components
-    return_mass   % mass on continuous segments
+    return_x
+    return_cont
+    return_sing
+    return_mass
 end
 
     % Set up objects

@@ -1,27 +1,52 @@
 function [return_proof_clocks, return_euler_clocks, return_error] = ...
          euler_v_proof(ic_dists, params, options)
-%EULER_V_PROOF compares runtimes of NODE simulations with an Euler scheme
-% and the proof scheme. The method is designed to
-% run across a vector of number of particles (N), many geometries
-% (characterized by delta), and a cell array of distribution functions to
-% sample initial conditions from. The geometry in question fixes
-% |R|=|S|=0.3.
+%EULER_V_PROOF Compare runtimes of NODE simulations with an Euler scheme
+%  (PARTICLE_FEULER) and PARTICLE_PROOF. The method is designed to run
+%  across a vector of number of particles (N), many geometries
+%  (characterized by delta), a vector of stepsizes, and a cell array of
+%  distribution functions to sample initial conditions from. The geometry
+%  in question fixes |R|=|S|=0.3.
 %
-%last updated 07/31/26 by Adam Petrucci
+%  REQUIRED INPUTS:
+%    ic_dists    - Cell array of initial distributions to sample from
+%    params      - System parameters
+%
+%    WARNING: Distributions must be provided as function handles, to be
+%    used with SAMPLE.
+%
+%  OPTIONAL INPUTS:
+%    X_data     - Spatial discretization (default linspace(0,1,2^11))
+%    N          - Number-of-particles vector (default [6000])
+%    Delta      - Range of |delta| to explore (default [0.2])
+%    Trials     - Number of trials to run (default 10)
+%    Stepsizes  - Timestep(s) for Euler scheme (default 0.002*(1:1:50))
+%    Runtime    - Final simulation time (default 50)
+%    Figure     - Whether to produce figure (default -1 for no)
+%
+%  OUTPUTS:
+%    return_proof_clocks  - Runtimes with PARTICLE_PROOF
+%    return_euler_clocks  - Runtimes with PARTICLE_FEULER
+%    return_error         - Wasserstein distance between two schemes
+%
+%  FILES:
+%    euler_proof_comparison_*.png  - Figure (if requested)
+%
+%  Last updated 07/31/26 by Adam Petrucci
+%
+%  See also SAMPLE, PARTICLE_FEULER, PARTICLE_PROOF, METRIC_WASSERSTEIN1
+%
 arguments (Input)
-    ic_dists                        % initial distributions to sample from
-    params                          % geometric parameters
+    ic_dists
+    params
 end
 arguments (Input)
-    options.X_data = linspace(0,1,2^11)  % spatial discretization (for
-                                         % sampling initial conditions)
-    options.N = 2000 * (1:1:10)          % range of N to explore
-    options.Delta = 0.05 * (1:1:8)       % range of |delta| to explore
-    options.Trials = 10                  % number of trials to average
-    options.Stepsize = 0.01              % timestep for Euler scheme
-    options.Runtime = 50                 % length of simulation time
-    options.Figure = -1;                 % produce figure
-                                         % Default: no figure
+    options.X_data = linspace(0,1,2^11)
+    options.N = 2000 * (1:1:10)
+    options.Delta = 0.05 * (1:1:8)
+    options.Trials = 10
+    options.Stepsize = 0.01
+    options.Runtime = 50
+    options.Figure = -1
 end
 arguments (Output)
     return_proof_clocks
@@ -74,13 +99,17 @@ end
                     ic_p = sort(sample(x,ic_dists{ic_ind},N(N_ind)));
 
                     % Simulate with proof scheme
-                    [time_new, data_new, clock_new] = particle_proof(ic_p,params,...
+                    [time_new, data_new, clock_new] = particle_proof(...
+                                                          ic_p,...
+                                                          params,...
                                                           Update=false, ...
                                                           EndTime=runtime);
                     new_scheme = data_new(end,:);
 
                     % Simulate with Euler scheme
-                    [time_old, data_old, clock_old] = particle_feuler(ic_p,params, ...
+                    [time_old,data_old,clock_old] = particle_feuler(...
+                                                    ic_p,...
+                                                    params, ...
                                                     Update=false, ...
                                                     Timestep=stepsize, ...
                                                     EndTime=runtime);
@@ -90,13 +119,16 @@ end
                     proof_clocks_temp(i) = clock_new;
                     euler_clocks_temp(i) = clock_old;
 
-                    error_temp(i) = metric_wasserstein1(old_scheme,new_scheme);
+                    error_temp(i) = metric_wasserstein1(old_scheme,...
+                                                        new_scheme);
                 
                 end % of trials for this parameter set
 
                 % Compute average error
-                proof_clocks(ic_ind,N_ind,delta_ind) = mean(proof_clocks_temp);
-                euler_clocks(ic_ind,N_ind,delta_ind) = mean(euler_clocks_temp);
+                proof_clocks(ic_ind,N_ind,delta_ind) = ...
+                    mean(proof_clocks_temp);
+                euler_clocks(ic_ind,N_ind,delta_ind) = ...
+                    mean(euler_clocks_temp);
                 error(ic_ind,N_ind,delta_ind) = mean(error_temp);
 
             end % of delta loop

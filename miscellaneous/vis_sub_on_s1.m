@@ -1,9 +1,26 @@
 function return_data = vis_sub_on_s1()
-%VIS_SUB_ON_S1 provides a visualization of subtraction on S^1. My
-%theoretical form is x-y=p_s(argmin_\bar{x}|\bar{x}-\bar{y}|-\bar{y}) where
-%p_s is a covering map R\toS^1 and \bar notation selects representatives in
-%R. This form simplifies in the computer by abusing the equivalence of
-%true/false and 0/1.
+%VIS_SUB_ON_S1 A visualization of subraction on the circle. The theoretical
+%  form is x-y=p_s(argmin_\bar{x}|\bar{x}-\bar{y}|-\bar{y}) where p_s is a
+%  covering map R\toS^1 and \bar notation selects representatives in
+%  R. This form simplifies in the computer by abusing the equivalence of
+%  true/false and 0/1. Note that this is purely for visualization of a
+%  technical tool related, but not directly applied, to simulations of
+%  yeast metabolism.
+%
+%  OUTPUTS:
+%    return_data  - Boolean for sucess
+%
+%  Last updated 12/11/26 by Adam Petrucci
+%
+%  WARNING: This function was not dated previous to overhauling
+%  documentation. The above date is therefore not representative of the
+%  last actual modification.
+%
+%  See also S1_SUB
+%
+arguments (Output)
+    return_data
+end
 
     % Discretize space
     x = linspace(-1/2,1/2,1000);

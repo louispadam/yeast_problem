@@ -19,3 +19,7 @@ output.mp4
 derivative_noise.m
 particle_feuler_noise.m
 stationary_soln_v.m
+cont_sudospec_etd_rk4.m
+cont_fem_feuler.m
+metric_wasserstein_old.m
+metric_wasserstein_new.m

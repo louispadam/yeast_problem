@@ -1,21 +1,70 @@
-function return_data = big_experiment(parameters,ic_c,p_sampler,parameter_range,options)
-%BIG_EXPERIMENT simulates MF and NODE for various parameter regimes for the
-%purposes of comparison
+function return_data = ...
+    big_experiment(parameters,ic_c,p_sampler,parameter_range,options)
+%BIG_EXPERIMENT Simulate MF and NODE for various parameter regimes.
 %
-%last updated 09/24/26 by Adam Petrucci
+%  WARNING: This method is *DEPRECIATED* and will not run with the current
+%  project configuration.
+%
+%  WARNING: Due to restrictions on compute-power, memory, and the inherent
+%  variance of the system, it seems more effective (if less convenient) to
+%  use COLLECT_MEFI_DATA and COLLECT_NODE_DATA instead.
+%
+%  REQUIRED INPUTS:
+%    parameters       - Parameter struct (mostly to be overwritten)
+%    ic_c             - Continuous IC (as vector)
+%    p_sampler        - Particle IC (as function handle)
+%    parameter_range  - Range of parameter sets to explore
+%
+%    WARNING: The parameter_range was exported to separate functions,
+%    GENERATE_PARAMETER_SPACE_ABS and GENERATE_PARAMETER_SPACE_REL. The
+%    depreciated code is commented-out but left for reference.
+%
+%  OPTIONAL INPUTS:
+%    Modes       - Number of modes to monitor (default 7)
+%    MST         - Maximum Simulation Time (default 1000)
+%    N           - Number-of-particles vector (default [1000,2000])
+%    Save_Data   - Title if saving data (default "N")
+%    Trials      - Number of NODE trials to MEFI simulation (default 10)
+%    Track_Times - Whether to record simulation times (default true)
+%
+%  OUTPUTS:
+%    return_data - Results of the experiment. These are stored in a cell
+%    array, each containing a struct with the following fields
+%      * parameter_set  - The parameter set
+%      * mf_endstate    - Whether mefi converged or hit walltime
+%      * mf_endtime     - Final mefi simulation time
+%      * mf_enddata     - Final mefi state
+%      * mf_transtime   - Mefi transition time to final NOC
+%      * mf_clusters    - Mefi final NOC
+%      * node_endstate  - Whether node converged or hit walltime
+%      * node_endtime   - Final node simulation times
+%      * node_enddata   - Final node states
+%      * node_transtime - Node transition times to final NOC
+%      * node_clusters  - Node final NOC
+%
+%    WARNING: node_endstate, node_endtime, node_transtime, node_clusters
+%    are N x trial matrices; node_enddata is a cell array to accomodate
+%    vectors of different sizes (eg different number of particles)
+%
+%  Last updated 09/24/26 by Adam Petrucci
+%
+%  See also COLLECT_MEFI_DATA, COLLECT_NODE_DATA,
+%  GENERATE_PARAMETER_SPACE_ABS, GENERATE_PARAMETER_SPACE_REL,
+%  QUANTIFY_CLUSTERING, ANALYZE_CLUSTERS, CONT_CONS_LAG, PARTICLE_PROOF
+%
 arguments (Input)
-    parameters      % parameter struct (mostly to be overwritten)
-    ic_c            % continuous IC (as vector)
-    p_sampler       % particle IC (as sampling function)
+    parameters
+    ic_c
+    p_sampler
     parameter_range
 end
 arguments (Input)
-    options.Modes = 7                   % number of modes to monitor
-    options.Max_Simulation_Time = 1000  % maximum simulation time
-    options.N = [1000, 2000]            % number of particles
-    options.Save_Data = "N"             % title to use if saving data
-    options.Trials = 10                 % NODE runs / MF runs
-    options.Track_Times = true          % record simulation durations
+    options.Modes = 7
+    options.MST = 1000
+    options.N = [1000, 2000]
+    options.Save_Data = "N"
+    options.Trials = 10
+    options.Track_Times = true
 
     % For the following, L2 = s2 - s1, L3 = r1 - s2, and L4 = r2 - r1.
     % *_start is the value at which the parameter should start, and
@@ -30,7 +79,7 @@ arguments (Input)
     %options.L4_hop = 0.1
 end
 arguments (Output)
-    return_data    % results of experiment
+    return_data
 end
 
     %****************************
@@ -42,7 +91,7 @@ end
     pr = parameter_range; % pr for 'parameter range'
 
     modes = options.Modes;
-    max_simulation_time = options.Max_Simulation_Time;
+    max_simulation_time = options.MST;
     trials = options.Trials;
 
     N = options.N;

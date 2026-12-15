@@ -1,7 +1,31 @@
 function return_data = lagrange_to_euler(lag_coord, eul_coord, mass, options)
-%LAGRANGE_TO_EULER converts lagrangian coordinates to eulerian coordinates.
+%LAGRANGE_TO_EULER Convert Lagrangian data into a data format amenable to
+%  Eulerian methods. It is functionally the inverse of
+%  LAGRANGE_TO_EULER.
 %
-%last updated 10/08/26 by Adam Petrucci
+%  REQUIRED INPUTS:
+%    lag_coord - Spatial discretization (Lagrangian)
+%    eul_coord - Desired spatial mesh (Eulerian)
+%    mass      - Associated to Lagrangian data
+%
+%  OPTIONAL INPUTS:
+%    Rho      - Continuous component of Lagrangian data
+%    Atom     - Singular component of Lagrangian data
+%
+%    WARNING: The optional inputs are only included to potentially save
+%    time in case they have already been calculated (as in CONT_CONS_LAG).
+%    If omitted, they will be constructed.
+%
+%  OUTPUTS:
+%    return_data - Eulerian data
+%
+%    WARNING: Data is outputted as a vector of density values associated to
+%    the given Eulerian mesh.
+%
+%  Last updated 10/08/26 by Adam Petrucci
+%
+%  See also CONT_CONS_LAG
+%
 arguments (Input)
     lag_coord
     eul_coord
@@ -15,6 +39,7 @@ arguments (Output)
     return_data
 end
 
+    % Decompose Lagrangian data into continuous and singular components
     rho = options.Rho;
     atom = options.Atom;
     if isempty(rho)
@@ -36,7 +61,7 @@ end
 
     cum_mass = [0,cumsum(mass_ext + atom_ext)];
 
-    % linear interpolation of mass in Eulerian cells, leveraging
+    % Linear interpolation of mass in Eulerian cells, leveraging
     % monotonicity of vectors
     interp_mass = zeros(size(ic_ext));
     k = 1;
@@ -49,7 +74,7 @@ end
                          rho_ext(k) * (ic_ext(i) - d_ext(k));
     end
 
-    % density on Eulerian mesh
+    % Density on Eulerian mesh
     return_data = diff(interp_mass) ./ diff(ic_ext);
 
 end

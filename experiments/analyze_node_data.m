@@ -1,6 +1,30 @@
 function return_data = analyze_node_data(mefi_data,exp)
-%UNTITLED2 Summary of this function goes here
-%   Detailed explanation goes here
+%ANALYZE_NODE_DATA Produce figures presenting statistical
+%  analysis of data from COLLECT_NODE_DATA. One figure presents transition
+%  time, another end time, and the last presents agreement in NOC with
+%  mean-field simulations.
+%
+%  REQUIRED INPUTS:
+%    mefi_data  - Results of mean-field simulation
+%    exp        - Node data, as formatted by COLLECT_NODE_DATA
+%
+%    WARNING: mefi_data should be a vector containing
+%             [transition time to final NOC, simulation endtime, final NOC]
+%
+%  OUTPUTS:
+%    return_data - Boolean for success
+%
+%  Last updated 11/29/26 by Adam Petrucci
+%
+%  See also COLLECT_NODE_DATA
+%
+arguments (Input)
+    mefi_data
+    exp
+end
+arguments (Output)
+    return_data
+end
 
     mefi_transtime = mefi_data(1);
     mefi_endtime = mefi_data(2);

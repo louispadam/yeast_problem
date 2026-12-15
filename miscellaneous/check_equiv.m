@@ -1,4 +1,21 @@
 function return_data = check_equiv(g_half, phi_tilde_half)
+%CHECK_EQUIV A visualization of the equivalence between integration in
+%  physical space and rotational space when concerned with rotationally
+%  invariant functions.
+%
+%
+%
+%  OUTPUTS:
+%    return_data  - Boolean for sucess
+%
+%  Last updated 12/11/26 by Adam Petrucci
+%
+%  WARNING: This function was not dated previous to overhauling
+%  documentation. The above date is therefore not representative of the
+%  last actual modification.
+%
+%  See also S1_SUB
+%
 
     g = @(z) g_half(abs(z));
     f = @(x,y) g(s1_sub(x,y));

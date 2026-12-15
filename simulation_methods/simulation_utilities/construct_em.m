@@ -1,12 +1,31 @@
 function return_data = construct_em(x_data,y_data,num_points)
-%CONSTRUCT_EM Sample a given probability distribution to construc an
-%approximating empirical measure.
+%CONSTRUCT_EM Sample a given probability distribution, in vector form, to
+%  construct an approximating empirical measure. Note that the resuling
+%  sampling is automatically adjusted to avoid duplicate values. This
+%  method is similar to SAMPLE and has effectively been replaced by
+%  CONSTRUCT_SAMPLER.
 %
-%last updated 08/30/25 by Adam Petrucci
+%    WARNING: This method does not handle singular distributions.
+%
+%  REQUIRED INPUTS:
+%    x_data      - Spatial discretization
+%    y_data      - Density values on spatial grid
+%    num_points  - Number of points to sample
+%
+%  OUTPUTS:
+%    return_data - Vector of sampled points
+%
+%  Last updated 08/30/25 by Adam Petrucci
+%
+%  See also SAMPLE, CONSTRUCT_SAMPLER
+%
 arguments (Input)
-    x_data (1,:) double % discretization of domain for y_data
-    y_data (1,:) double % distribution to be sampled from
-    num_points          % number of points in sample
+    x_data (1,:) double
+    y_data (1,:) double
+    num_points
+end
+arguments (Output)
+    return_data
 end
 
     % Collect required inputs (for notational convenience)

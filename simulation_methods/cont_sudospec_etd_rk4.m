@@ -1,11 +1,41 @@
-function [return_time, return_data]=cont_sudospec_etd_rk4(initial,parameters)
+function [return_time, return_data] = ...
+         cont_sudospec_etd_rk4(initial,parameters)
+%CONT_SUDOSPEC_ETD_RK4 A scheme for simulation of the Vlasov-McKean
+%  mean-field model for yeast metabolism based on pseudospectral spatial
+%  discretization and 4th-order Runge-Kutta time-stepping with exponential
+%  time differencing. This was intended as an improvement on the euler
+%  time-stepping of CONT_SUDOSPEC_ETD_FEULER, but this approach to temporal
+%  discretization was dropped in favor of proof-based schemes such as
+%  CONT_CONS_LAG.
 %
-%WARNING: this function is not yet ready for use
+%  WARNING: This function is *UNFINISHED*. As noted in the introduction, it
+%  was supplanted by CONT_PROOF and later CONT_CONS_LAG.
 %
-%last updated 07/06/26 by Adam Petrucci
-arguments
+%  REQUIRED INPUTS:
+%    initial     - Initial data
+%    parameters  - System parameters
+%
+%    WARNING: Initial conditions are automatically interpreted as density
+%    values across a uniform spatial mesh.
+%
+%  OUTPUTS:
+%    return_time   - Time vector
+%    return_data   - Simulation results [time x data]
+%
+%    WARNING: In accordance with the input, return_data is interpreted as
+%    density values across a uniform spatial mesh.
+%
+%  Last updated 07/06/26 by Adam Petrucci
+%
+%  See also CONT_SUDOSPEC_ETD_FEULER, CONT_CONS_LAG, CONT_PROOF
+%
+arguments (Input)
     initial (1,:)       % initial conditions
     parameters struct   % parameters for simulation
+end
+arguments (Output)
+    return_time (1,:)
+    return_data (:,:)
 end
 
     % Collect Inputs
@@ -92,16 +122,21 @@ end
         %U=U-(U<0).*(ChiP.*U); % restore U to positive in this region
 
         l_tm1 = exp(1i*kx*h/2).*Uf;
-        nl_tm1 = alpha*trapz(ChiS,real(ifft(Uf)))*(1-exp(1i*kx*h/2)).*conv(fft(ChiR),Uf);
+        nl_tm1 = alpha*trapz(ChiS,real(ifft(Uf)))*(1-exp(1i*kx*h/2)).*...
+                 conv(fft(ChiR),Uf);
         Uf1 = l_tm1 + nl_tm1;
 
         l_tm2 = exp(1i*kx*h/2).*Uf;
-        nl_tm2 = alpha*trapz(ChiS,real(ifft(Uf1)))*(1-exp(1i*kx*h/2)).*conv(fft(ChiR),Uf1);
+        nl_tm2 = alpha*trapz(ChiS,real(ifft(Uf1)))*(1-exp(1i*kx*h/2)).*...
+                 conv(fft(ChiR),Uf1);
         Uf2 = l_tm2 + nl_tm2;
 
         l_tm3 = exp(1i*kx*h/2).*Uf1;
-        nl_tm3 = 2*alpha*trapz(ChiS,real(ifft(Uf2)))*(1-exp(1i*kx*h/2)).*conv(fft(ChiR),Uf2) - ...
-                 alpha*trapz(ChiS,real(ifft(Uf)))*(1-exp(1i*kx*h/2)).*conv(fft(ChiR),Uf);
+        nl_tm3 = 2*alpha*trapz(ChiS,real(ifft(Uf2)))*...
+                               (1-exp(1i*kx*h/2)).*...
+                 conv(fft(ChiR),Uf2) - ...
+                 alpha*trapz(ChiS,real(ifft(Uf)))*(1-exp(1i*kx*h/2)).*...
+                 conv(fft(ChiR),Uf);
         Uf3 = l_tm3 + nl_tm3;
 
         l_tm = exp(1i*kx*h).*Uf1;

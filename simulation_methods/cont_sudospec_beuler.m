@@ -1,14 +1,44 @@
-function [return_time, return_data]=cont_sudospec_beuler(initial,parameters)
-%PSEUDOSPECTRAL simulates the yeast Vlasov-McKean PDE using pseudospectral
-%techniques
+function [return_time, return_data] = ...
+         cont_sudospec_beuler(initial,parameters)
+%CONT_SUDOSPEC_BEULER A scheme for simulation of the Vlasov-McKean
+%  mean-field model for yeast metabolism based on pseudospectral spatial
+%  discretization and backwards euler time-stepping. This approach is
+%  slower and less accurate than the proof-based approach of CONT_CONS_LAG.
+%  For example, implicit truncation of the Fourier series induces
+%  regularization and the scheme exhibits substantial numerical heating.
 %
-%WARNING: this method was not kept up to date with project restructuring.
-%For instance, the parameters structure has been redesigned.
+%  WARNING: This function is *OBSOLETE* and *DEPRECIATED*. Firstly, it was
+%  not updated after a redesign of the parameters structure, so will
+%  immediately crash with the current configuration. Secondly, as
+%  discussed in the introduction, it exhibits notable numerical errors.
+%  This scheme is effectively replaced by CONT_CONS_LAG, which implements a
+%  fully Lagrangian framework.
 %
-%last updated 11/07/25 by Adam Petrucci
-arguments
-    initial (1,:)       % initial conditions
-    parameters struct   % parameters for simulation
+%  REQUIRED INPUTS:
+%    initial     - Initial data
+%    parameters  - System parameters
+%
+%    WARNING: Initial conditions are automatically interpreted as density
+%    values across a uniform spatial mesh.
+%
+%  OUTPUTS:
+%    return_time  - Time vector
+%    return_data  - Simulation results [time x data]
+%
+%    WARNING: In accordance with the input, return_data is interpreted as
+%    density values across a uniform spatial mesh.
+%
+%  Last updated 11/07/25 by Adam Petrucci
+%
+%  See also CONT_CONS_LAG
+%
+arguments (Input)
+    initial (1,:)
+    parameters struct
+end
+arguments (Output)
+    return_time (1,:)
+    return_data (:,:)
 end
 
     % Collect Inputs
@@ -36,11 +66,12 @@ end
     %******************************
     % Set up Fourier Transform
     %******************************
-    N=length(ic); Nh=N/2;     % number of points
+    N=length(ic); Nh=N/2;    % number of points
     dx=2*L/N;                % distance between points
     X=-L+(0:N-1)*dx; X=X.';  % vector of point positions
-    kvec=fftshift(-Nh:Nh-1); kvec=kvec.'; % correction vector of positions to
-                                      % match MatLab Fourier convention
+
+    % correction vector of positions to match MatLab Fourier convention
+    kvec=fftshift(-Nh:Nh-1); kvec=kvec.';
     kx=kvec/2;               % ???
     kx = kx.';
 
@@ -63,7 +94,9 @@ end
 
     %ChiR = 0.25*(tanh((X-b0)/dd2)+1).*(tanh((b1-X)/dd2)+1);
     %ChiS = 0.25*(tanh((X-a0)/dd2)+1).*(tanh((a1-X)/dd2)+1);
-    %ChiP = 0.25*(tanh((X-c0)/dd2)+1).*(tanh((c1-X)/dd2)+1); % region where we restore positivity
+
+    % region where we restore positivity
+    %ChiP = 0.25*(tanh((X-c0)/dd2)+1).*(tanh((c1-X)/dd2)+1); 
 
     %***************************************************
     % Start Iterations

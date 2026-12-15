@@ -1,7 +1,30 @@
 function return_data = generate_parameter_space_abs(L1,L2,L3,L4,options)
-%GENERATE_PARAMETER_SPACE assumes L1>=0
+%GENERATE_PARAMETER_SPACE_ABS Generate an admissible parameter space from
+%  given values. An admissible parameter set must be increasing and
+%  preserve some minimum spacing between values. This method serves the
+%  same purpose as GENERATE_PARAMETER_SPACE_REL but accepts slightly
+%  different inputs, focusing on parameter values rather than parameter
+%  distances.
 %
-%last updated 11/16/26 by Adam Petrucci
+%  REQUIRED INPUTS:
+%    L1     - First parameter (s1 in yeast metabolism)
+%    L2     - Second parameter (s2 in yeast metabolism)
+%    L3     - Third parameter (r1 in yeast metabolism)
+%    L4     - Fourth parameter (r1 in yeast metabolism)
+%
+%  OPTIONAL INPUTS:
+%    delta - Minimum gap between L4 value and L1 value (default 0.1)
+%    tol   - Tolerance value for mathine arithmetic (default 1e-8)
+%    min_S - Minimum distance between L1 and L2 values (default 0.09)
+%    min_R - Minimum distance between L3 and L4 values (default 0.09)
+%
+%  OUTPUTS:
+%    return_data - Matrix of admissible parameter sets in format (:,4)
+%
+%  Last updated 11/16/26 by Adam Petrucci
+%
+%  See also GENERATE_PARAMETER_SPACE_REL
+%
 arguments (Input)
     L1
     L2
@@ -9,13 +32,13 @@ arguments (Input)
     L4
 end
 arguments (Input)
-    options.delta = 0.1   % minimum gap between r2 and s1
+    options.delta = 0.1
     options.tol   = 1e-8
     options.min_S = 0.09
     options.min_R = 0.09
 end
 arguments (Output)
-    return_data    % array of parameter sets (:,4)
+    return_data
 end
 
     % Extract delta

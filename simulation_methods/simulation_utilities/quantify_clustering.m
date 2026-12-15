@@ -6,7 +6,7 @@ function return_data = quantify_clustering(state,options)
 %  cancellation. Data may be analyzed with ANALYZE_CLUSTERS.
 %
 %  REQUIRED INPUTS:
-%    state       - State vector in [mesh;mass; format
+%    state       - State vector in [mesh;mass] format
 %
 %  OPTIONAL INPUTS:
 %    Modes       - Number of modes to monitor (default 7)

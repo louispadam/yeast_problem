@@ -1,5 +1,32 @@
 function return_data = metric_wasserstein_new2(x,d1,d2)
-
+%METRIC_WASSERSTEIN_NEW2 A custom method of computing the Wasserstein
+%  distance between a pair of distributions inspired from the ideas of
+%  Delon etal. It follows the ideas of numerical convex optimization.
+%
+%  WARNING: This function does not work for singular distributions.
+%
+%  REQUIRED INPUTS:
+%    x          - Spatial discretization of first distribution
+%    d1         - Density values of first distribution
+%    d2         - Density values of second distribution
+%
+%  OUTPUTS:
+%    return_data  - Wasserstein distance
+%
+%  Last updated 11/15/25 by Adam Petrucci
+%
+%  WARNING: This function was not dated previous to overhauling
+%  documentation. The above date is therefore not representative of the
+%  last actual modification.
+%
+arguments (Input)
+    x
+    d1
+    d2
+end
+arguments (Output)
+    return_data
+end
     n = length(d2);
 
     w_at = 0;

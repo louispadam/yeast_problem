@@ -1,3 +1,8 @@
+%% Metadata for main_pri
+%
+% The primary workspace when working from Adam's personal PC.
+%
+
 %% Boilerplate
 
 % Add project to path
@@ -137,6 +142,10 @@ node_data = node_data.exp_colec;
 
 fprintf("Finished Loading Data\n")
 
+%%
+
+node_data{1}
+
 %% Extract MEFI Data
 
 %mefi_transtime = mefi_exp_colec.mefi_data{1}.mefi_transtime;
@@ -158,3 +167,7 @@ fprintf("Finished Analyzing NODE Data\n")
 %%
 
 mefi_data.mefi_data{1}
+
+%%
+
+check_equiv(@(z) z.^2, @(z) cos(z).^2)

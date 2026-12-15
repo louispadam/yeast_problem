@@ -1,20 +1,47 @@
 function return_data = animate(x_data,parameters,axis,options)
-%ANIMATE Animate a collection of simulations. Accepts a cell array, each
-%element of which is an 2d array of data: time x particle.
+%ANIMATE Animate a collection of simulations using FRAME for each
+%  time-slice.
 %
-%WARNING: this method is depreciated. You should use make_video instead
+%  WARNING: This method is *OBSOLETE* and *DEPRECIATED*. It was not kept up
+%  to date with project restructuring, including the parameter redesign. It
+%  is effectively replaced by MAKE_VIDEO.
 %
-%WARNING: this method was not kept up to date with project restructuring.
-%For instance, the parameters structure has been redesigned.
+%  REQUIRED INPUTS:
+%    x_data      - Discretization of domain for plotting
+%    parameters  - System parameters
+%    axis        - The axis to plot in
 %
-%last updated 10/07/25 by Adam Petrucci
+%    WARNING: Though listed as optional, the method doesn't actually plot
+%    anything unless Data, Meta, and Time are included as inputs.
+%
+%  OPTIONAL INPUTS:
+%    Regions       - Whether to shade R and S regions (default false)
+%    Region_labels - Boolean for inclusion in legend (default false
+%    Data          - Cell array of data (default empty)
+%    Meta          - Metadata for each data series, a cell array of structs
+%                    with properties (default empty)
+%                      name      - Label for the series (string)
+%                      discrete  - Whether data is discrete or cont (bool)
+%                      color     - To be used for data series (rgb)
+%                      thickness - For regularizing discrete data (double)
+%    Time           - Vector of time data (default empty)
+%    Title          - Title of axis (default empty)
+%    Legend         - Boolean for inclusion of legend (default false)
+%
+%  OUTPUTS:
+%    return_data    - Boolean for success
+%
+%  Last updated 10/07/25 by Adam Petrucci
+%
+%  See also FRAME, MAKE_VIDEO
+%
 arguments (Input)
-    x_data (1,:) double     % discretization of domain
-    parameters struct       % parameters used for simulation
-    axis                    % axis to format
+    x_data (1,:) double
+    parameters struct
+    axis
 end
 arguments (Input)
-    options.Regions logical = false         % show regions?
+    options.Regions logical = false
     options.Region_labels logical = false   % add regions to legend?
     options.Data = {}                       % data to plot
     options.Meta = {}                       % meta data: struct with
@@ -101,4 +128,5 @@ end
     end
 
     return_data = 1;
+
 end

@@ -1,13 +1,30 @@
 function sampler = construct_sampler(density,options)
-%MAKE_CIRCLE_SAMPLER Construct a Monte Carlo sampler for a distribution
-%characterized by the given density function
+%CONSTRUCT_SAMPLER Construct a Monte Carlo sampler for a distribution
+%  characterized by the given density function.It is designed to produce a
+%  particle-sampler that may be reused.
 %
-% last updated 07/31/26 by Adam Petrucci
+%  REQUIRED INPUTS:
+%    density  - function handle for density
+%
+%  OPTIONAL INPUTS:
+%    Num_grid - Grid points for inverse CDF (default 2^15)
+%
+%  OUTPUTS:
+%    sampler  - Function for sampling from distribution
+%
+%    WARNING: The output function accepts an integer and returns a vector
+%    of sampled particles.
+%
+%  Last updated 07/31/26 by Adam Petrucci
+%
 arguments (Input)
-    density                     % density function for distribution
+    density
 end
 arguments (Input)
-    options.Num_grid = 2^15     % grid points for inverse CDF
+    options.Num_grid = 2^15
+end
+arguments (Output)
+    sampler
 end
 
     x = linspace(0,1,options.Num_grid);
@@ -28,7 +45,8 @@ end
     F(1) = 0;
     F(end) = 1;
 
-    % Monotone inverse-CDF interpolant
+    % Monotone inverse-CDF interpolant, borrowing from built-in Matlab
+    % functionality
     Finv = griddedInterpolant(F,x,'pchip');
 
     sampler = @(n) mod(Finv(rand(1,n)),1);

@@ -1,17 +1,32 @@
 function [d,mass,nmerge] = check_cell_widths(d,mass,tol)
-%CHECK_CELL_WIDTHS merges cells when they become too small for computer
-%precision, as approximated by tol
+%CHECK_CELL_WIDTHS Merge cells of a Lagrangian mesh before the become too
+%  for computer precision, as approximated by tol. The method was intended
+%  for an older version of CONT_CONS_LAG which did not handle singular
+%  measures.
 %
-%last updated 10/02/26 by Adam Petrucci
+%  REQUIRED INPUTS:
+%    d      - Cell boundaries (Lagrangian mesh)
+%    mass   - Cell masses associated to left boundary point
+%    tol    - Cell width at which to merge
+%
+%  OUTPUTS:
+%    d      - Cell boundaries after merging
+%    mass   - Cell masses after merging
+%    nmerg  - Total number of merges performed
+%
+%  Last updated 10/02/26 by Adam Petrucci
+%
+%  See also CONT_CONS_LAG
+%
 arguments (Input)
-    d          % cell boundaries
-    mass       % cell masses m(i) corresponds to left boundary d(i)
-    tol        % width to merge
+    d
+    mass
+    tol
 end
 arguments (Output)
-    d          % updated boundaries
-    mass       % updated masses
-    nmerge     % total number of merges
+    d
+    mass
+    nmerge
 end
 
     % compute widths

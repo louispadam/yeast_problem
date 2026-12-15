@@ -1,11 +1,23 @@
 function return_data = lp_integrate(x_data,y_data,q)
-%LP_INTEGRATE integrates using the trapezoidal method
+%LP_INTEGRATE Integrate by the trapezoidal method.
 %
-%last updated 08/30/25 by Adam Petrucci
-arguments
-    x_data (1,:)    % discretization of domain
-    y_data (1,:)    % function values
-    q               % L^q to calculate
+%  REQUIRED INPUTS:
+%    x_data   - Spatial discretization
+%    y_data   - Function values on mesh
+%    q        - L^q to calculate
+%
+%  OUTPUTS:
+%    return_data  - L^p distance
+%
+%  Last updated 08/30/25 by Adam Petrucci
+%
+arguments (Input)
+    x_data (1,:)
+    y_data (1,:)
+    q
+end
+arguments (Output)
+    return_data
 end
 
     % Collect Inputs

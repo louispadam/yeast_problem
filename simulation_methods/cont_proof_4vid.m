@@ -1,29 +1,58 @@
 function [return_time, return_data, return_clock] = ...
          cont_proof_4vid(initial, params, options)
-%CONT_PROOF_4vid simulates the yeast MF using a scheme inspired from our
-%proof of the mean-field limit. It is built on the method of
-%characteristics and becomes something of an inverse problem. An effort
-%was made to mirror structure of the analogous NODE scheme. This function
-%method differs from cont_proof in that it takes sub-optimal timesteps for
-%the purposes of generating videos.
+%CONT_PROOF_4VID A semi-Lagrangian scheme for simulating the yeast MF,
+%  inspired from our proof the mean-field limit. It is built on the method
+%  of characteristics; an effort was made to mirror structure of the
+%  analogous NODE scheme, PARTICLE_PROOF. This scheme differs functionally 
+%  from CONT_PROOF in that it takes sub-optimal timesteps for the purposes
+%  of generating videos. Moreover, in consideration of its presentational
+%  purpose, it does not consider convergence. Note that this is slightly
+%  out-of-date relative to CONT_PROOF; I stopped development after noticing
+%  problems with repeated projections to the Eulerian mesh.
 %
-%last updated 08/21/26 by Adam Petrucci
+%  WARNING: Mapping back to the Eulerian mesh after every time step induces
+%  significant regularization, resulting in nonsensical distributions. This
+%  scheme is effectively replaced by CONT_CONS_LAG, which implements a
+%  fully Lagrangian framework.
+%
+%  REQUIRED INPUTS:
+%    ic_data     - Initial data
+%    params      - System parameters
+%
+%    WARNING: Initial conditions are automatically interpreted as density
+%    values across a uniform spatial mesh.
+%
+%  OPTIONAL INPUTS:
+%    Timestep     - Movies require regular snapshots (default optimal)
+%    EndTime      - Maximum simulation time (default 50)
+%    Update       - Provide regular progress updates (default true)
+%    M_SZ         - Bound on size of storage objects (default 2e15)
+%
+%  OUTPUTS:
+%    return_time  - Time vector
+%    return_data  - Simulation results [time x data]
+%    return_clock - Total runtime
+%
+%    WARNING: In accordance with the input, return_data is interpreted as
+%    density values across a uniform spatial mesh.
+%
+%  Last updated 8/21/26 by Adam Petrucci
+%
+%  See also PARTICLE_PROOF, CONT_CONS_LAG, CONT_PROOF
+%
 arguments (Input)
-    initial (1,:)       % initial conditions
-    params struct   % parameters for simulation
+    initial (1,:)
+    params struct
 end
 arguments (Input)
-    options.Timestep = 2     % timestep for simulation
-                             % Default: use optimal timestep (delta)
-    options.EndTime = 50     % maximum simulation time
-    options.Update = true    % whether or not to regularly print updates
-                             % Default: Deliver updates
-    options.M_SZ = 2^15      % bound on size of storage object so Matlab
-                             % doesn't complain
+    options.Timestep = 2  % automaticall corrected if super-optimal
+    options.EndTime = 50
+    options.Update = true
+    options.M_SZ = 2^15
 end
 arguments (Output)
-    return_time (1,:)   % discretized time axis of simulation
-    return_data (:,:)   % simulation results: [time,data]
+    return_time (1,:)
+    return_data (:,:)
     return_clock
 end
 
@@ -124,10 +153,10 @@ end
     s_set = find(x < s2_tilde);            % [0,s2)  indices
 
     % Find indices related to R
-    r_all = find(x < r2_tilde + dt & x > r1_tilde);  % (r1,r2+dt)  indices
-    r_after = find(x < r2_tilde + dt & x > r2_tilde);% (r2,r2+dt)  indices
-    r_set = setdiff(r_all,r_after);                  % (r1,r2] indices
-    big_R = max(r_set);      %  last index of R
+    r_all = find(x < r2_tilde + dt & x > r1_tilde);   % (r1,r2+dt) inds
+    r_after = find(x < r2_tilde + dt & x > r2_tilde); % (r2,r2+dt) inds
+    r_set = setdiff(r_all,r_after);                   % (r1,r2] inds
+    big_R = max(r_set);      % last index of R
     lil_R = min(r_set);      % first index of R
 
     % Correction matrix for quadrature over S. Once S(t0) is known, each
@@ -242,7 +271,7 @@ end
 
         % Apply characteristic jumps
         Ns_exit = (1-exit_interp) .* Ns(inds_exits) + ...
-                      exit_interp .* Ns(inds_exits+1); % S-pop at time of exit
+                      exit_interp .* Ns(inds_exits+1); % S-pop at exit time
         d_new(r_after)    = d_new(r_after) .* ...
                              exp(-params.alph * Ns_exit); % jump upon entry
         d_new(that_enter) = d_new(that_enter) .* ...

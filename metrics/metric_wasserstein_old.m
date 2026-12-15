@@ -1,6 +1,19 @@
-function return_data = metric_wasserstein(dis_y,cont_x,cont_y)
+function return_data = metric_wasserstein_old(dis_y,cont_x,cont_y)
+%METRIC_WASSERSTEIN_OLD Compute Wasserstein distance between two
+%  distributions, one discrete and the other continuous.
 %
-%last updated 08/30/25 by Adam Petrucci
+%  WARNING: This function does not currently work.
+%
+%  REQUIRED INPUTS:
+%    dis_y    - Positions for discrete distribution
+%    cont_x   - Spatial mesh for continuous distribution
+%    cont_y   - Density values for continuous distribution
+%
+%  OUTPUTS:
+%    return_data  - Wasserstein distance
+%
+%  Last updated 08/30/25 by Adam Petrucci
+%
 
     % metric_wasserstein is not ready
     disp('WARNING: metric_wasserstein is not ready')

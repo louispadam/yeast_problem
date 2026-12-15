@@ -1,23 +1,50 @@
-function [return_time, return_data, return_clock] = particle_feuler(initial,params,options)
-%FORWARD_EULER simulates the yeast NODE using a forward-euler algorithm. It
-%can handle both noise (via Euler-Maruyama) and noise-less scenarios
+function [return_time, return_data, return_clock] = ...
+         particle_feuler(initial,params,options)
+%PARTICLE_FEULER A scheme for simulation of the yeast NODE with noise based
+%  on a finite-difference scheme with forward euler time-stepping 
+%  (Euler-Maruyama). This approach is slower and less accurate than the
+%  proof-based approach of PARTICLE_PROOF when the spacing between R and S
+%  are small.
 %
-%last updated 07/30/26 by Adam Petrucci
+%  WARNING: This function is *OBSOLETE* in the noiseless case and
+%  *DEPRECIATED*. Firstly, it was not updated after a redesign of the
+%  parameters structure, so will immediately crash with the current
+%  configuration. Secondly, as discussed in the introduction, it exhibits
+%  more numerical error than its effective replacements, PARTICLE_PROOF and
+%  PARTICLE_PROOF_4VID.
+%
+%  REQUIRED INPUTS:
+%    initial     - Initial data
+%    params      - System parameters
+%
+%  OPTIONAL INPUTS:
+%    Timestep     - Timestep for the simulation (default 0.01)
+%    EndTime      - Maximum simulation time (default 50)
+%    Update       - Provide regular progress updates (default true)
+%    M_SZ         - Bound on size of storage objects (default 2e15)
+%
+%  OUTPUTS:
+%    return_time  - Time vector
+%    return_data  - Simulation results [time x data]
+%    return_clock - Total simulation runtime
+%
+%  Last updated 07/30/26 by Adam Petrucci
+%
+%  See also PARTICLE_PROOF, PARTICLE_PROOF_4VID
+%
 arguments (Input)
-    initial (1,:)       % initial conditions
-    params struct       % parameters for simulation
+    initial (1,:)
+    params struct
 end
 arguments (Input)
-    options.Timestep = 0.01  % timestep for simulation
-    options.EndTime = 50     % maximum simulation time
-    options.Update = true    % whether or not to regularly print updates
-                             % Default: Deliver updates
-    options.M_SZ = 2^15      % bound on size of storage object so Matlab
-                             % doesn't complain
+    options.Timestep = 0.01
+    options.EndTime = 50
+    options.Update = true
+    options.M_SZ = 2^15
 end
 arguments (Output)
-    return_time (1,:)   % discretized time axis of simulation
-    return_data (:,:)   % simulation results: [time,data]
+    return_time (1,:)
+    return_data (:,:)
     return_clock
 end
 

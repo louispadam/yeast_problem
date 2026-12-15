@@ -1,28 +1,43 @@
 function [return_time, return_data, return_clock] = particle_proof_4vid(initial,params,options)
-%PARTICLE_PROOF_4VID simulates the yeast NODE using a scheme inspired from
-%our proof of the mean-field limit. It proceeds until some given endtime.
-%The timestep is a given parameter and can be chosen to be less than the
-%optimal one (delta). This is to help, as the name suggests, generate
-%videos of NODE.
+%PARTICLE_PROOF_4VID Simulate the particle model for the yeast problem
+%  using a scheme inspired from the proof of convergence to the mean-field
+%  limit, effectively implementing the method of characteristics. This
+%  scheme differs functionally from PARTICLE_PROOF in that it takes
+%  sub-optimal timesteps for the purposes of generating videos. Moreover,
+%  in consideration of its presentational purpose, it does not consider
+%  convergence.
 %
-%last updated 07/30/26 by Adam Petrucci
+%  REQUIRED INPUTS:
+%    initial     - Initial data
+%    params      - System parameters
+%
+%  OPTIONAL INPUTS:
+%    Timestep     - Movies require regular snapshots (default optimal)
+%    EndTime      - Maximum simulation time (default 50)
+%    Update       - Provide regular progress updates (default true)
+%    M_SZ         - Bound on size of storage objects (default 2^15)
+%
+%  OUTPUTS:
+%    return_time  - Time vector
+%    return_data  - Simulation results [time x data]
+%    return_clock - Total runtime
+%
+%  Last updated 07/30/26 by Adam Petrucci
+%
 arguments (Input)
-    initial (1,:)       % initial conditions
-    params struct       % parameters for simulation
+    initial (1,:)
+    params struct
 end
 arguments (Input)
-    options.Timestep = 2     % timestep for simulation
-                             % Default: use optimal timestep (delta)
-    options.EndTime = 50     % maximum simulation time
-    options.Update = true    % whether or not to regularly print updates
-                             % Default: Deliver updates
-    options.M_SZ = 2^15      % bound on size of storage object so Matlab
-                             % doesn't complain
+    options.Timestep = 2
+    options.EndTime = 50
+    options.Update = true
+    options.M_SZ = 2^15
 end
 arguments (Output)
-    return_time (1,:)   % discretized time axis of simulation
-    return_data (:,:)   % simulation results: [time,data]
-    return_clock        % total real-time for simulation
+    return_time (1,:)
+    return_data (:,:)
+    return_clock
 end
 
     % Begin timer
@@ -62,7 +77,8 @@ end
     % this means dt < |delta|. In the adjusted coordinate system, s1 =
     % |delta|.
     if dt > s1_tilde
-        fprintf('Given timestep too big;\nUsing default of %.4f instead.\n',s1_tilde)
+        fprintf("Given timestep too big;"+...' ...
+                "\nUsing default of %.4f instead.\n",s1_tilde);
         dt = s1_tilde;
     end
 
@@ -160,7 +176,8 @@ end
             while k < length(times) && times(k+1) <= entry_times_r(i)
                 k = k + 1;
             end
-            Hcorr(i) = H(k) + speeds(k)*(entry_times_r(i) - times(k)); % H at entry time
+            % Compute H at entry time
+            Hcorr(i) = H(k) + speeds(k)*(entry_times_r(i) - times(k));
         end
 
         % Compute displacement of particles interacting with R

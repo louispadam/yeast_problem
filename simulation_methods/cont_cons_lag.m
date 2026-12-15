@@ -18,7 +18,7 @@ function [return_time, return_mesh, return_mass, return_clock, return_conv, ...
 %    [mesh;mass] to be interpreted as mass assigned to the left-endpoint.
 %
 %  OPTIONAL INPUTS:
-%    EndTime      - Maximum runtime (default Inf)
+%    EndTime      - Maximum simulation time (default Inf)
 %    Update       - Provide regular progress updates (default true)
 %    Collect      - Store intermediate data (default false)
 %    Tolerance    - Convergence tolerance (default 1e-8)

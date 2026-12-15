@@ -1,4 +1,26 @@
 function return_data = present_cluster_detection(time,data,options)
+%PRESENT_CLUSTER_DETECTION A method designed to present the result of
+%  time-series analysis produced by ANALYZE_CLUSTERS.
+%
+%  REQUIRED INPUTS:
+%    time     - Vector of time data
+%    data     - Clustering data
+%
+%  OPTIONAL INPUTS:
+%    Figure      - Figure number to use for plot (default 1)
+%    Title       - Title of figure (default 'Clustering Modes')
+%
+%  OUTPUTS:
+%    return_data  - Boolean for success
+%
+%  Last updated 12/11/26 by Adam Petrucci
+%
+%  WARNING: This function was not dated previous to overhauling
+%  documentation. The above date is therefore not representative of the
+%  last actual modification.
+%
+%  See also ANALYZE_CLUSTERS
+%
 arguments (Input)
     time
     data

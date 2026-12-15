@@ -1,13 +1,33 @@
 function return_data = metric_wasserstein1_lag(mesh1,mass1,mesh2,mass2,options)
-%METRIC_WASSERSTEIN1_LAG computes Wasserstein distance between a pair of
-%periodic Lagrangian meshes. It can handle singular components
+%METRIC_WASSERSTEIN1_LAG Compute Wasserstein distance between a pair of
+%  periodic Lagrangian meshes. It can handle singular components.
 %
-%last updated 10/08/26
+%  REQUIRED INPUTS:
+%    mesh1    - One periodic Lagrangian mesh
+%    mass1    - Masses associated to left-boundary of first mesh
+%    mesh2    - Another periodic Lagrangian mesh
+%    mass2    - Masses associated to left-boundary of other mesh
+%
+%  OPTIONAL INPUTS:
+%    Rho1     - Continuous component of first mesh
+%    Atom1    - Singular component of first mesh
+%    Rho2     - Continuous component of second mesh
+%    Atom2    - Singular component of second mesh
+%
+%    WARNING: If decompositions are not provided, the code will compute
+%    them automatically. They are only provided as optional inputs for
+%    efficiency.
+%
+%  OUTPUTS:
+%    return_data  - Wasserstein distance
+%
+%  Last updated 10/08/26 by Adam Petrucci
+%
 arguments (Input)
-    mesh1           % periodic Langrangian mesh
-    mass1           % masses associated to to left-boundary
-    mesh2           % periodic Langrangian mesh
-    mass2           % masses associated to to left-boundary
+    mesh1
+    mass1
+    mesh2
+    mass2
 end
 arguments (Input)
     options.Rho1 = []
@@ -16,7 +36,7 @@ arguments (Input)
     options.Atom2 = []
 end
 arguments (Output)
-    return_data      % Wasserstein distance
+    return_data
 end
 
     % in memory of my previous version
@@ -225,8 +245,7 @@ end
 
     end
 
-    % ChatGPT said float-point arithmetic could cause an error here, though
-    % I don't really see how
+    % To account for possible error in floating-point arithmetic
     if not_found
         alpha = level(end);
     end

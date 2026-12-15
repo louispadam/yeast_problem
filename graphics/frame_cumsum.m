@@ -1,12 +1,12 @@
 function return_data = frame_cumsum(params,axis,options)
 %FRAME_CUMSUM Present simulation data on a provided axis handle as a
-% cumulative distribution. This is intended as an improvement of the FRAME
-% visualization when all data is lagrangian, so the two functions share a
-% general structure. Accepts a cell array, each cell of which contains data
-% to plot. This array is listed as optional but the function is impotent 
-% without it. Both discrete and continuous (eulerian and lagrangian) data 
-% may be treated. For visualization, this calls the graphics utilities 
-% SHADE_REGIONS.
+%  cumulative distribution. This is intended as an improvement of the FRAME
+%  visualization when all data is lagrangian, so the two functions share a
+%  general structure. Accepts a cell array, each cell of which contains
+%  data to plot. This array is listed as optional but the function is
+%  impotent without it. Both discrete and continuous (eulerian and
+%  lagrangian) data may be treated. For visualization, this calls the
+%  graphics utilities SHADE_REGIONS.
 %
 %  REQUIRED INPUTS:
 %    params      - System parameters

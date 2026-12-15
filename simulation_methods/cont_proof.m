@@ -1,37 +1,60 @@
 function [return_time, return_data, return_clock, return_conv, ...
           return_end] = ...
          cont_proof(initial, params, options)
-%CONT_PROOF simulates the yeast MF using a scheme inspired from our
-%proof of the mean-field limit. It is built on the method of
-%characteristics and becomes something of an inverse problem. An effort
-%was made to mirror structure of the analogous
-%NODE scheme.
+%CONT_PROOF A semi-Lagrangian scheme for simulating the yeast MF, inspired
+%  from our proof the mean-field limit. It is built on the method of
+%  characteristics; an effort was made to mirror structure of the analogous
+%  NODE scheme, PARTICLE_PROOF.
 %
-%last updated 08/25/26 by Adam Petrucci
+%  WARNING: This is function is *OBSOLETE*. Mapping back to the Eulerian
+%  mesh after every time step induces significant regularization, resulting
+%  in nonsensical distributions. This scheme is effectively replaced by
+%  CONT_CONS_LAG, which implements a fully Lagrangian framework.
+%
+%  REQUIRED INPUTS:
+%    ic_data     - Initial data
+%    params      - System parameters
+%
+%    WARNING: Initial conditions are automatically interpreted as density
+%    values across a uniform spatial mesh.
+%
+%  OPTIONAL INPUTS:
+%    EndTime      - Maximum simulation time (default Inf)
+%    Update       - Provide regular progress updates (default true)
+%    Collect      - Store intermediate data (default false)
+%    Tolerance    - Convergence tolerance (default 1 / spatial mesh)
+%    Track        - Collect and return convergence data (default false)
+%
+%  OUTPUTS:
+%    return_time  - Time vector
+%    return_data  - Simulation results [time x data]
+%    return_clock - Total runtime
+%    return_conv  - Convergence data
+%    return_end   - Termination by convergence (1) or walltime (0)
+%
+%    WARNING: In accordance with the input, return_data is interpreted as
+%    density values across a uniform spatial mesh.
+%
+%  Last updated 8/25/26 by Adam Petrucci
+%
+%  See also PARTICLE_PROOF, CONT_CONS_LAG
+%
 arguments (Input)
-    initial (1,:)       % initial conditions
-    params struct       % parameters for simulation
+    initial (1,:)
+    params struct
 end
 arguments (Input)
-    options.EndTime = Inf    % maximum simulation time
-                             % Default: run until achieving convergence
-    options.Update = true    % whether or not to regularly print updates
-                             % Default: Deliver updates
-    options.Collect = false  % data to collect
-                             % Default: Returns only the first reference
-                             % state and the final state
-    options.Tolerance = 1/length(initial) % convergence tolerance
-                             % Default: some preliminary runs suggest this
-                             % to be a reasonable tolerance for catching
-                             % metastable states
-    options.Track = false    % collect and return convergence data
+    options.EndTime = Inf
+    options.Update = true
+    options.Collect = false
+    options.Tolerance = 1/length(initial)
 end
 arguments (Output)
-    return_time (1,:)   % discretized time axis of simulation
-    return_data (:,:)   % simulation results: [time,data]
-    return_clock        % total real-time for simulation
-    return_conv         % convergence data
-    return_end          % end by convergence or walltime
+    return_time (1,:)
+    return_data (:,:)
+    return_clock
+    return_conv
+    return_end
 end
 
     %****************************
@@ -89,8 +112,8 @@ end
         time = zeros([1,1000]);            % time vector (dynamic)
         data = zeros([1000,length(ic)]);   % state vector (dynamic)
     else
-        time = zeros(1);
-        data = zeros([1,length(ic)]);
+        time = zeros(1);                   % time vector (static)
+        data = zeros([1,length(ic)]);      % state vector (static)
     end
     conv_data = zeros(size(time));
 
@@ -111,13 +134,13 @@ end
     % To save time, some objects may be computed outside the iterative loop
 
     % Find indices related to S
-    s_set = find(x < s2_tilde);            % [0,s2)  indices
+    s_set = find(x < s2_tilde);   % [0,s2)
 
     % Find indices related to R
-    fxd_r_all = find(x < r2_tilde + fxd_dt & x > r1_tilde);  % (r1,r2+dt)  inds
-    fxd_r_after = find(x < r2_tilde + fxd_dt & x > r2_tilde);% (r2,r2+dt)  inds
-    r_set = setdiff(fxd_r_all,fxd_r_after);              % (r1,r2] inds
-    big_R = max(r_set);      %  last index of R
+    fxd_r_all = find(x < r2_tilde + fxd_dt & x > r1_tilde);   % (r1,r2+dt)
+    fxd_r_after = find(x < r2_tilde + fxd_dt & x > r2_tilde); % (r2,r2+dt)
+    r_set = setdiff(fxd_r_all,fxd_r_after);                   % (r1,r2]
+    big_R = max(r_set);      % last index of R
     lil_R = min(r_set);      % first index of R
 
     % Correction matrix for quadrature over S. Once S(t0) is known, each
@@ -129,12 +152,14 @@ end
 
     % Compute fixed quantities. Out of context, these do not all make very
     % much sense, so Ctr-F to find them in the code
-    fxd_times_S = 0:dx:fxd_dt;                               % S-events
-    fxd_exit_times = fxd_dt - (x(fxd_r_after) - r2_tilde);       % time to exit R
-    fxd_inds_exits = floor(fxd_exit_times/dx) + 1;           % inds of the exits
-    fxd_exit_diff = fxd_exit_times - fxd_times_S(fxd_inds_exits);    % for interpolation
-    fxd_base = min(x(fxd_r_all), r2_tilde);                  % positioning wrt R
-    fxd_exit_interp = (fxd_exit_times - (fxd_inds_exits - 1)*dx)/dx; % for interp
+    fxd_times_S = 0:dx:fxd_dt;                             % S-events
+    fxd_exit_times = fxd_dt - (x(fxd_r_after) - r2_tilde); % time to exit R
+    fxd_inds_exits = floor(fxd_exit_times/dx) + 1;         % exit inds
+    fxd_base = min(x(fxd_r_all), r2_tilde);                % x wrt R
+
+    % For interpolation
+    fxd_exit_diff = fxd_exit_times - fxd_times_S(fxd_inds_exits);
+    fxd_exit_interp = (fxd_exit_times - (fxd_inds_exits - 1)*dx)/dx;
 
     %****************************
     % Iterate!
@@ -181,24 +206,27 @@ end
             dt = floor((1-phantom)/dx) * dx;
             x_steps = floor(dt/dx);
             
-            r_all = find(x < r2_tilde + dt & x > r1_tilde);  % (r1,r2+dt)  inds
-            r_after = find(x < r2_tilde + dt & x > r2_tilde);% (r2,r2+dt)  inds
+            % Update quantities according to abridged timestep
+            r_all = find(x < r2_tilde + dt & x > r1_tilde);    % (r1,r2+dt)
+            r_after = find(x < r2_tilde + dt & x > r2_tilde);  % (r2,r2+dt)
             corr = [-1,0,ind_s2-1,ind_s2] - (0:(x_steps-1)).';
             corr = mod(corr,length(x)) + 1;
-            times_S = 0:dx:dt;                               % S-events
-            exit_times = dt - (x(r_after) - r2_tilde);       % time to exit R
-            inds_exits = floor(exit_times/dx) + 1;           % inds of the exits
-            exit_diff = exit_times - times_S(inds_exits);    % for interpolation
-            base = min(x(r_all), r2_tilde);                  % positioning wrt R
-            exit_interp = (exit_times - (inds_exits - 1)*dx)/dx; % for interp
+            times_S = 0:dx:dt;                             % S-events
+            exit_times = dt - (x(r_after) - r2_tilde);     % time to exit R
+            inds_exits = floor(exit_times/dx) + 1;         % exit inds
+            base = min(x(r_all), r2_tilde);                % x wrt R
+
+            % For interpolation
+            exit_diff = exit_times - times_S(inds_exits);
+            exit_interp = (exit_times - (inds_exits - 1)*dx)/dx;
 
         end
 
-        % compute signal during timestep
+        % Compute signal during timestep
         N0 = trapz(d(s_set))*dx;
         Ns = N0 + [0,cumsum(0.5*sum([1,1,-1,-1].*d(corr),2)).']*dx;
 
-        % compute speeds and displacements
+        % Compute speeds and displacements
         speeds = 1 - params.alph*Ns;
         H = [0, cumsum(0.5*(speeds(1:end-1) + speeds(2:end)) ...
                             .* diff(times_S))];
@@ -212,16 +240,19 @@ end
         elseif phantom < r1_tilde - dt || phantom > r2_tilde
             phantom = phantom + dt;
         else
-            % some of these don't actually have to be recalculated. there
+            % Some of these don't actually have to be recalculated. there
             % is potential for optimization
             phantom_entry_time = max(0,r1_tilde - phantom);
             phantom_base = max(r1_tilde, phantom);
             phantom_entry_index = floor(phantom_entry_time/dx) + 1;
-            phantom_entry_diff = phantom_entry_time - times_S(phantom_entry_index);
+            phantom_entry_diff = phantom_entry_time - ...
+                                 times_S(phantom_entry_index);
             phantom_Hcorr = H(phantom_entry_index) + ...
-                            speeds(phantom_entry_index) .* phantom_entry_diff + ...
+                            speeds(phantom_entry_index) .* ...
+                            phantom_entry_diff + ...
                             0.5*(speeds(phantom_entry_index+1) - ...
-                            speeds(phantom_entry_index))/dx .* phantom_entry_diff.^2;
+                            speeds(phantom_entry_index))/dx .* ...
+                            phantom_entry_diff.^2;
             phantom_target = r2_tilde - phantom_base + phantom_Hcorr;
             phantom_exit_index = find(H <= phantom_target,1,'last');
             if phantom_exit_index == length(H)
@@ -229,22 +260,25 @@ end
             else
                 phantom_exit_diff = phantom_target - H(phantom_exit_index);
                 phantom_exit_time = times_S(phantom_exit_index) + ...
-                                    2*phantom_exit_diff/(speeds(phantom_exit_index) + ...
+                                    2*phantom_exit_diff / ...
+                                    (speeds(phantom_exit_index) + ...
                                     sqrt(speeds(phantom_exit_index)^2 + ...
-                                    2*phantom_exit_diff*(speeds(phantom_exit_index+1)- ...
-                                                         speeds(phantom_exit_index))/dx));
+                                    2*phantom_exit_diff * ...
+                                      (speeds(phantom_exit_index+1)- ...
+                                       speeds(phantom_exit_index))/dx));
                 phantom = r2_tilde + dt - phantom_exit_time;
             end
         end
 
-        % compute displacement upon particle exit
+        % Compute displacement upon particle exit
         Hcorr = H(end)*ones(size(r_all));
         Hcorr(r_after - min(r_all) + 1) = ...
             H(inds_exits) + speeds(inds_exits) .* exit_diff ...
-                       + 0.5*(speeds(inds_exits+1) - speeds(inds_exits))/dx ...
+                       + 0.5*(speeds(inds_exits+1) - ...
+                              speeds(inds_exits))/dx ...
                              .* exit_diff.^2;
 
-        % set target displacement according to correction for exit time
+        % Set target displacement according to correction for exit time
         targets = Hcorr - (base - r1_tilde);
 
         % I suspect I could accomplish the iteration without having to use
@@ -253,10 +287,10 @@ end
         d_new = circshift(d,x_steps);
 
         % Reset storage vector for particle starting-points
-        z0 = zeros(size(r_all));   % 'starting' locations
+        z0 = zeros(size(r_all));     % 'starting' locations
 
-        k = length(times_S); % counter for H
-        j = 1;               % counter for index of z0
+        k = length(times_S);         % counter for H
+        j = 1;                       % counter for index of z0
         Ns_enter = NaN(size(r_all)); % S-pop at time of entry
         for i = 1:length(r_all)
 
@@ -315,7 +349,7 @@ end
 
         % Apply characteristic jumps
         Ns_exit = (1-exit_interp) .* Ns(inds_exits) + ...
-                      exit_interp .* Ns(inds_exits+1); % S-pop at time of exit
+                      exit_interp .* Ns(inds_exits+1); % S-pop at exit time
         d_new(r_after)    = d_new(r_after) .* ...
                              exp(-params.alph * Ns_exit); % jump upon entry
         d_new(that_enter) = d_new(that_enter) .* ...
@@ -368,7 +402,7 @@ end
     % If only request final state, store it now
     if ~collect
         time(2) = tt;
-        data(2,:) = circshift(d,shift_ind - 1); % store according to original positions
+        data(2,:) = circshift(d,shift_ind - 1); % reset coordinates
     end
 
     % Stop timer

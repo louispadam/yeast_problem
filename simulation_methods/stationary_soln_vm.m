@@ -1,15 +1,31 @@
 function return_data = stationary_soln_vm(x,params)
-%STATIONARY_SOLN_VM generates the stationary solution in the case of a
-%linear influence function with diffusion as grained by the vector x by
-%solving fixed point problem (really it finds the zero)
+%STATIONARY_SOLN_VM Generate the stationary solution for the yeast model
+%  in the case of a linear influence function. It can handle both diffusive
+%  non-diffusive cases. The question reduces to solving a fixed-point
+%  problem in one variable.
 %
-%WARNING: this method was found to be theoretically unsound and has not yet
-%been fixed.
+%  WARNING: This function is *DEPRECIATED*. It was
+%  not updated after a redesign of the parameters structure, so will
+%  immediately crash with the current configuration.
 %
-%last updated 07/06/26 by Adam Petrucci
+%  WARNING: The numerical approach to solving the fixed-point problem is
+%  unsound; machine tolerance zeros out (or blows up) important terms.
+%
+%  REQUIRED INPUTS:
+%    x           - Spatial mesh on which to compute solution
+%    params      - System parameters
+%
+%  OUTPUTS:
+%    return_data - The stationary solution
+%
+%  Last updated 07/06/26 by Adam Petrucci
+%
 arguments (Input)
-    x           % input vector on which to compute solution
-    params      % system parameters
+    x
+    params
+end
+arguments (Output)
+    return_data
 end
 
     r1 = params.r1;
@@ -38,7 +54,8 @@ end
         % Run built-in Matlab solver
         for_solve = @(v) fun(v,eps,alph,r,s1i,s2i);
 
-        %options = optimoptions('fsolve','Display','none','PlotFcn',@optimplotfirstorderopt);
+        %options = optimoptions('fsolve','Display','none',...
+        %                       'PlotFcn',@optimplotfirstorderopt);
         options = optimoptions('fsolve','Display','none');
         soln = fsolve(for_solve,[au,gu],options);
 
@@ -93,7 +110,8 @@ function f = fun(v,eps,alpha,r,s1,s2)
     bi = ss_b(ai,gi,r);
     ci = ss_c(ai,gi,r);
 
-    f(1) = ai*(1-r)+ai*r/gi-bi*eps^2*(exp((1-r)/eps^2)-1)-ci*eps^2*(exp(gi*r/eps^2)-1)/gi-1;
+    f(1) = ai*(1-r)+ai*r/gi-bi*eps^2*(exp((1-r)/eps^2)-1)-...
+           ci*eps^2*(exp(gi*r/eps^2)-1)/gi-1;
     f(2) = ss_g(ai,bi,alpha,s1,s2) - gi;
 
 end

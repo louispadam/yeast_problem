@@ -1,9 +1,29 @@
 function return_data = gaussian_compare(x,y,animate)
-%GAUSSIAN_COMPARE Helper function for comparing the state at a given time
-% to a gaussian assuming it is already a unimodal, compactly-supported
-% signal 
+%GAUSSIAN_COMPARE A helper function that compares a given distribution 
+%  to a Gaussian function, assuming it is already unimodal and compactly-
+%  supported. This was used to analyze numerical heating in
+%  CONT_SUDOSPEC_BEULER.
 %
-%last updated 11/10/25 by Adam Petrucci
+%  REQUIRED INPUTS:
+%    x       - Spatial discretization
+%    y       - Values on spatial mesh
+%    animate - Boolean indicating whether to automatically plot result
+%
+%  OUTPUTS:
+%    return_data - [Effective diffusion constant, R^2 of fit]
+%
+%  Last updated 11/10/25 by Adam Petrucci
+%
+%  See also CONT_SUDOSPEC_BEULER
+%
+arguments (Input)
+    x
+    y
+    animate
+end
+arguments (Output)
+    return_data
+end
 
     % if desired, set up environment for animation
     if animate

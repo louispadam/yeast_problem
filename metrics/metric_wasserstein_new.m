@@ -1,13 +1,36 @@
-function return_data = metric_wasserstein(x1,y1,x2,y2,parameters,q)
+function return_data = metric_wasserstein_new(x1,y1,x2,y2,parameters,q)
+%METRIC_WASSERSTEIN_NEW This is a study of the numerical computation of
+%  Wasserstein distance as described by Delon etal. In fact, the original
+%  code was lifted directly from their work.
 %
-%last updated 11/15/25 by Adam Petrucci
+%  WARNING: This method does not currently work. After some study, I
+%  decided to make a custom version, METRIC_WASSERSTEIN_NEW2.
+%
+%  REQUIRED INPUTS:
+%    x1         - Spatial discretization of first distribution
+%    y1         - Density values of first distribution
+%    x2         - Spatial discretization of second distribution
+%    y2         - Density values of second distribution
+%    parameters - Simulation parameters
+%    q          - For Lq integration
+%
+%  OUTPUTS:
+%    return_data  - Wasserstein distance
+%
+%  Last updated 11/15/25 by Adam Petrucci
+%
+%  See also METRIC_WASSERSTEIN_NEW2
+%
 arguments (Input)
-    x1              % discretization of first distribution
-    y1              % values of first distribution
-    x2              % discretization of second distribution
-    y2              % values of second distribution
+    x1
+    y1
+    x2
+    y2
     parameters
-    q double        % power of metric
+    q double
+end
+arguments (Output)
+    return_data
 end
 
     update = parameters.update;

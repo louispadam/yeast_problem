@@ -1,14 +1,26 @@
 function return_data = format_tiling(tl,c_labels,r_labels,options)
-%FORMAT_TILING Given a tiling of simulation data, apply a standard format
+%FORMAT_TILING Apply a standard format to all elements of a tiling.
 %
-%last updated 10/08/25
+%  REQUIRED INPUTS:
+%    tl        - The tiledlayout object to format
+%    c_labels  - Column labels
+%    r_labels  - Row labels
+%
+%  OPTIONAL INPUTS:
+%    Link      - Whether to link axes by standardization of scales
+%
+%  OUTPUTS:
+%    return_data  - Boolean for success (1)
+%
+%  Last updated 10/08/25 by Adam Petrucci
+%
 arguments (Input)
-    tl                  % the tiledlayout to format
-    c_labels            % column labels
-    r_labels            % row labels
+    tl
+    c_labels
+    r_labels
 end
 arguments (Input)
-    options.link = false        % link axes by standardization
+    options.link = false
 end
 
     % Collection Inputs
@@ -71,14 +83,16 @@ end
     end
 
     annotation('textbox', ...
-        [0.9*axs(cl).Position(1),0.25*axs(cl).Position(2), labelWidth, labelHeight], ...
+        [0.9*axs(cl).Position(1),0.25*axs(cl).Position(2),...
+         labelWidth, labelHeight], ...
         'String', 'Time', ...
         'EdgeColor', 'none', ...
         'HorizontalAlignment', 'center', ...
         'FontWeight', 'bold', ...
         'FontSize', 11);
     annotation('textbox', ...
-        [0.8*axs(cl).Position(1),0.1*axs(cl).Position(2), labelWidth, labelHeight], ...
+        [0.8*axs(cl).Position(1),0.1*axs(cl).Position(2),...
+         labelWidth, labelHeight], ...
         'String', 'Particles', ...
         'EdgeColor', 'none', ...
         'HorizontalAlignment', 'center', ...
