@@ -1,7 +1,17 @@
 # Transitioning from Particle Dynamics to Continuum Dynamics in Yeast Metabolism
 
 ## Introduction
-Yeast metabolism offers an intriguing opportunity to investigate mean field theory in the context of many-particle systems with non-local interactions. For an introduction to the underlying mathematics, one may consider [a description of the model](https://www.sciencedirect.com/science/article/pii/S0022519311005091). The same authors have also published [analysis of particular solutions and their stability](https://link.springer.com/article/10.1007/s00285-018-1312-0). Much of this research focuses on the particle system. Formally taking the number of particles to infinity yields a traditional mean-field limit in the continuous setting. We wish to understand how solutions to the $$N$$-particle system of ordinary differential equations (NODE) relate to solutions of the proposed mean-field-limit partial differential equation (MFPDE or MEFI). This repository provides means of simulating both systems numerically.
+Yeast metabolism offers an opportunity to investigate mean field theory in the context of many-particle systems with non-local interactions. For an introduction to the underlying mathematics, one may consider [a description of the model](https://www.sciencedirect.com/science/article/pii/S0022519311005091). The same authors have also published [analysis of particular solutions and their stability](https://link.springer.com/article/10.1007/s00285-018-1312-0). Much of this research focuses on the particle system.
+
+The model identifies the metabolic cycle with degrees on a circle and supposes the existence of two distinct arcs: a signaling ($S$) region and a responsive ($R$) region. Particles move at unit speed outside of $R$ but are influenced by signaling particles (those in $S$) when in the responsive region $R$. In the particle setting, this may be represented
+
+$$\dot{z_i}=1+\chi_R(z_i)\Gamma\left(\frac{1}{N}\sum_{j=1}^N\chi_S(z_j)\right)$$
+
+where $\chi$ represents an indicator function. Formally taking the number of particles to infinity yields a traditional mean-field limit in the continuous setting. This may be represented
+
+$$\partial_t\mu=-\partial_x\mu-\partial_x(\mu\chi_R)\Gamma(\langle\chi_S,\mu\rangle)$$
+
+We wish to understand how solutions to the $N$-particle system of ordinary differential equations (NODE) relate to solutions of the proposed mean-field-limit partial differential equation (MFPDE or MEFI). This repository provides means of simulating both systems numerically.
 
 ## Contents
 The principal directories are
