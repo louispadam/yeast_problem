@@ -1,6 +1,6 @@
 function [return_time, return_data, return_clock, return_conv, ...
           return_end] = ....
-         particle_proof(initial, params, options)
+         particle_proof(initial, params, monitor, options)
 %PARTICLE_PROOF Simulate the particle model for the yeast problem using a
 %  scheme inspired from the proof of convergence to the mean-field limit,
 %  effectively implementing the method of characteristics. Convergence is
@@ -29,6 +29,7 @@ function [return_time, return_data, return_clock, return_conv, ...
 arguments (Input)
     initial (1,:)       % initial conditions
     params struct       % parameters for simulation
+    monitor
 end
 arguments (Input)
     options.EndTime = Inf
@@ -210,7 +211,7 @@ end
             while k < length(times) && times(k+1) <= entry_times_r(i)
                 k = k + 1;
             end
-            Hcorr(i) = H(k) + speeds(k)*(entry_times_r(i) - times(k)); % H at entry time
+            Hcorr(i) = H(k) + speeds(k)*(entry_times_r(i) - times(k));
         end
 
         % Compute displacement of particles interacting with R
@@ -255,7 +256,7 @@ end
             % Update data storage
             if collect
                 time(kk) = tt;
-                data(kk,labels) = d; % store according to original positions
+                data(kk,labels) = d; % store wrt original positions
                 
                 % Check if storage vectors need to be extended
                 if kk == length(time)
@@ -265,20 +266,22 @@ end
                 end
             end
 
+            converged = monitor.check(d,tt);
+
             % Compute difference between points of Poincare map
-            change = metric_wasserstein1(d,prior);
-            if trak
-                conv_data(kk) = change;
-            end
+            %change = metric_wasserstein1(d,prior);
+            %if trak
+            %    conv_data(kk) = change;
+            %end
 
             % Check for convergence
-            converged = change < tol;
+            %converged = change < tol;
 
             % Reset revolution counter
             new_rev = false;
 
             % Update previous revolution state
-            prior = d;
+            %prior = d;
 
             % Give progress update (if desired).
             if ud && (mod(kk,100) == 0)
@@ -315,11 +318,12 @@ end
 
     % Give progress update (if desired).
     if ud
-        fprintf('Completed Simulation of NODE via Lagrangian Scheme in %f seconds ',end_time);
+        fprintf("Completed Simulation of NODE via Lagrangian Scheme"+...
+                "in %f seconds ",end_time);
         if tt >= t_final
-            fprintf('hitting end time wall\n');
+            fprintf("hitting end time wall\n");
         else
-            fprintf('with convergence\n');
+            fprintf("with convergence\n");
         end
     end
 

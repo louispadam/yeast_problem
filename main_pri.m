@@ -46,6 +46,24 @@ ic_mass = ic_lag(2,:);
 
 disp('Prepared Initial Data')
 
+%%
+
+num_par = 2000;
+
+monitor = ConvergenceMonitor( ...
+    qc_p(num_par,7),...
+    conv_clus_crit(2,20));
+
+ic_p = sort(generate_sample(num_par));
+[return_time, return_data, return_clock, return_conv, return_end] = ....
+         particle_proof(ic_p, parameters, monitor, ...
+                        "Update",true,"Collect",true,"EndTime",1000);
+
+[extracted_time, extracted_data] = monitor.history();
+extracted_data = vertcat(extracted_data{:});
+
+present_cluster_detection(extracted_time,extracted_data,"Figure",1)
+
 %% Generate Parameter Space
 
 base_set = [0,0.1,0.55,0.7];

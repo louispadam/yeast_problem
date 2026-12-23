@@ -107,7 +107,8 @@ end
     % at every revolution or only the final state.
     collect = options.Collect;
     if collect
-        max_sav = 2*floor((floor(options.Storage_GB*2^30 / (num_par*8))-1)/2)+1;
+        max_sav = 2*floor((floor(options.Storage_GB*2^30 / ...
+                                 (num_par*8))-1)/2)+1;
         time = zeros([max_sav,1]);               % time vector
         mesh_data = zeros([max_sav,num_par]);    % lag state vector
         mass_data = zeros([max_sav,1]);          % mass vector
@@ -205,8 +206,8 @@ end
         % Combing changes in population into a single, ordered vector
         [event_times, jumps] = merge_sorted(enter_times,exit_times,...
                     'AuxFun',build_aux(enter_flux_jumps,exit_flux_jumps,...
-                                       enter_atom_jumps,exit_atom_jumps),...
-                                       'AuxD',2);
+                                      enter_atom_jumps,exit_atom_jumps),...
+                                      'AuxD',2);
         cont_jumps = jumps(1,:);
         atom_jumps = jumps(2,:);
 
@@ -239,11 +240,15 @@ end
             % Determine interaction of phantom with R
             phantom_entry_time = max(0,r1_tilde - phantom);
             phantom_base = max(r1_tilde, phantom);
-            phantom_entry_index = find(times <= phantom_entry_time,1,'last');
-            phantom_entry_diff = phantom_entry_time - times(phantom_entry_index);
+            phantom_entry_index = find(times <= phantom_entry_time,...
+                                       1,'last');
+            phantom_entry_diff = phantom_entry_time - ...
+                                 times(phantom_entry_index);
             phantom_Hcorr = H(phantom_entry_index) + ...
-                            speeds(phantom_entry_index) .* phantom_entry_diff - ...
-                            0.5*params.alph*flux(phantom_entry_index) .* phantom_entry_diff.^2;
+                            speeds(phantom_entry_index) .* ...
+                            phantom_entry_diff - ...
+                            0.5*params.alph*flux(phantom_entry_index) .*...
+                            phantom_entry_diff.^2;
             phantom_target = 1 - phantom_base + phantom_Hcorr;
 
             % Check if phantom leaves R
@@ -260,9 +265,11 @@ end
                 phantom_exit_index = find(H <= phantom_target,1,'last');
                 phantom_exit_diff = phantom_target - H(phantom_exit_index);
                 phantom_exit_time = times(phantom_exit_index) + ...
-                                    2*phantom_exit_diff/(speeds(phantom_exit_index) + ...
+                                    2*phantom_exit_diff / ...
+                                    (speeds(phantom_exit_index) + ...
                                     sqrt(speeds(phantom_exit_index)^2 - ...
-                                    2*params.alph*phantom_exit_diff*flux(phantom_exit_index)));
+                                    2*params.alph*phantom_exit_diff * ...
+                                    flux(phantom_exit_index)));
                 dt = phantom_exit_time;
                 phantom = 0;
 
@@ -274,10 +281,12 @@ end
                     tau = dt - times(phantom_exit_index);
                     times = [times(1:phantom_exit_index), dt];
                     speeds = [speeds(1:phantom_exit_index), ...
-                            speeds(phantom_exit_index) - params.alph*flux(phantom_exit_index)*tau];
+                              speeds(phantom_exit_index) - ...
+                              params.alph*flux(phantom_exit_index)*tau];
                     H = [H(1:phantom_exit_index), ...
-                         H(phantom_exit_index) + speeds(phantom_exit_index)*tau ...
-                            - 0.5*params.alph*flux(phantom_exit_index)*tau^2];
+                         H(phantom_exit_index) + ...
+                         speeds(phantom_exit_index)*tau ...
+                         - 0.5*params.alph*flux(phantom_exit_index)*tau^2];
                     flux = flux(1:phantom_exit_index);
 
                 else
@@ -315,7 +324,8 @@ end
                 k = k + 1;
             end
             tau = entry_times_r(i) - times(k);
-            Hcorr(i) = H(k) + speeds(k)*tau - 0.5*params.alph*flux(k)*tau^2;
+            Hcorr(i) = H(k) + speeds(k)*tau - ...
+                       0.5*params.alph*flux(k)*tau^2;
         end
 
         % Compute displacement of particles interacting with R
@@ -350,7 +360,8 @@ end
             mass_shift = mod(mass_shift + j,num_par);
         end
 
-        [coll_mesh,rho,atom,mass_cell] = split_sing_cont(full_mesh,mass_curr);
+        [coll_mesh,rho,atom,mass_cell] = ...
+            split_sing_cont(full_mesh,mass_curr);
 
         % Update current time
         tt = tt + dt;
@@ -364,8 +375,8 @@ end
             % Compute difference between points of Poincare map
             change = metric_wasserstein1_lag(coll_mesh,mass_curr,...
                                              prior_mesh,mass_curr,...
-                                             'Rho1',rho,'Atom1',atom,...
-                                             'Rho2',prior_rho,'Atom2',prior_atom);
+                                      'Rho1',rho,'Atom1',atom,...
+                                      'Rho2',prior_rho,'Atom2',prior_atom);
             prior_mesh = coll_mesh;
             prior_rho = rho;
             prior_atom = atom;
@@ -375,7 +386,8 @@ end
 
             % Give progress update (if desired).
             if ud && (mod(rev_c,10) == 0)
-                fprintf('Reached revolution %d at in-game time %.2f and real time %.2f\n',rev_c,tt,toc(timer));
+                fprintf("Reached revolution %d at in-game time"+...
+                        " %.2f and real time %.2f\n",rev_c,tt,toc(timer));
             end
 
             % Update data
@@ -383,7 +395,8 @@ end
 
                 sav_c = sav_c + 1;
                 time(sav_c) = tt;
-                [pos_save,undo_shift] = lagrange_unshift(full_mesh,params.r2);
+                [pos_save,undo_shift] = ...
+                    lagrange_unshift(full_mesh,params.r2);
                 mesh_data(sav_c,:) = pos_save;
                 mass_data(sav_c) = mod(mass_shift + undo_shift,num_par);
                 if trak
