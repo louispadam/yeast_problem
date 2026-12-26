@@ -1,2 +1,0 @@
-s1 s2 r1 r2 type N trial runtime_seconds
-0.00 0.10 0.45 0.60 mefi 0 1 2516.711978
